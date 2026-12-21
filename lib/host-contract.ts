@@ -1,5 +1,5 @@
 /**
- * The bb.host contract between Ballast's server entry and its host entry
+ * The bb.host contract between Ronda's server entry and its host entry
  * (host.ts, running on the enrolled target machine's daemon).
  *
  * Both methods are read-only, hence `experimental_retryable: true`. Row,

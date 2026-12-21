@@ -1,5 +1,5 @@
 /**
- * Pure builders turning Ballast view-model data into `UiNode` specs.
+ * Pure builders turning Ronda view-model data into `UiNode` specs.
  *
  * No React, no RPC, no sampling: callers (server.ts `uiSpec`, tests) pass the
  * exact objects the handwritten panel rendered and get back a spec carrying
@@ -1103,7 +1103,7 @@ export function buildServicesSpec(input: ServicesSpecInput): UiNode {
       children: [
         {
           kind: "text",
-          body: "Add your first monitor above. Ballast probes it from this machine on your interval (minimum 30 seconds) and keeps the last 90 days of probe history for the uptime figures.",
+          body: "Add your first monitor above. Ronda probes it from this machine on your interval (minimum 30 seconds) and keeps the last 90 days of probe history for the uptime figures.",
           tone: "neutral",
           size: "sm",
         },

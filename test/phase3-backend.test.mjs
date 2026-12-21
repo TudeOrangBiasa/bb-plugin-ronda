@@ -126,28 +126,28 @@ test("prometheus builder emits every gauge and monitor family once with HELP/TYP
     { name: "db", up: false, latencyMs: 2000, uptime24hPercent: 50 },
   ]);
   for (const name of [
-    "ballast_headroom_bytes",
-    "ballast_used_bytes",
-    "ballast_swap_used_bytes",
-    "ballast_compressed_bytes",
-    "ballast_cpu_used_percent",
-    "ballast_load1",
-    "ballast_cpu_temp_celsius",
-    "ballast_gpu_temp_celsius",
-    "ballast_gpu_busy_percent",
-    "ballast_vcn_busy_percent",
+    "ronda_headroom_bytes",
+    "ronda_used_bytes",
+    "ronda_swap_used_bytes",
+    "ronda_compressed_bytes",
+    "ronda_cpu_used_percent",
+    "ronda_load1",
+    "ronda_cpu_temp_celsius",
+    "ronda_gpu_temp_celsius",
+    "ronda_gpu_busy_percent",
+    "ronda_vcn_busy_percent",
   ]) {
     assert.equal(out.split(`# HELP ${name} `).length - 1, 1, `${name} HELP once`);
     assert.equal(out.split(`# TYPE ${name} gauge`).length - 1, 1, `${name} TYPE once`);
     assert.ok(new RegExp(`^${name} -?[^\\n]+$`, "m").test(out), `${name} series present`);
   }
-  assert.ok(out.includes("ballast_headroom_bytes 4000000000"));
-  assert.ok(out.includes("ballast_cpu_used_percent 42.5"));
-  assert.ok(out.includes('ballast_monitor_up{monitor="api"} 1'));
-  assert.ok(out.includes('ballast_monitor_up{monitor="db"} 0'));
-  assert.ok(out.includes('ballast_monitor_latency_ms{monitor="api"} 34'));
-  assert.ok(out.includes('ballast_monitor_uptime_24h_percent{monitor="db"} 50'));
-  assert.equal(out.split("# HELP ballast_monitor_up ").length - 1, 1);
+  assert.ok(out.includes("ronda_headroom_bytes 4000000000"));
+  assert.ok(out.includes("ronda_cpu_used_percent 42.5"));
+  assert.ok(out.includes('ronda_monitor_up{monitor="api"} 1'));
+  assert.ok(out.includes('ronda_monitor_up{monitor="db"} 0'));
+  assert.ok(out.includes('ronda_monitor_latency_ms{monitor="api"} 34'));
+  assert.ok(out.includes('ronda_monitor_uptime_24h_percent{monitor="db"} 50'));
+  assert.equal(out.split("# HELP ronda_monitor_up ").length - 1, 1);
   assert.ok(out.endsWith("\n") && !out.endsWith("\n\n"), "single trailing newline");
 });
 
@@ -159,13 +159,13 @@ test("prometheus builder omits null and non-finite series instead of exporting 0
       { name: "down-one", up: false, latencyMs: null, uptime24hPercent: null },
     ],
   );
-  assert.ok(!out.includes("ballast_cpu_temp_celsius"));
-  assert.ok(!out.includes("ballast_gpu_temp_celsius"));
-  assert.ok(!out.includes("ballast_load1"));
+  assert.ok(!out.includes("ronda_cpu_temp_celsius"));
+  assert.ok(!out.includes("ronda_gpu_temp_celsius"));
+  assert.ok(!out.includes("ronda_load1"));
   assert.ok(!out.includes('monitor="never-probed"'), "unknown monitor exports nothing at all");
-  assert.ok(out.includes('ballast_monitor_up{monitor="down-one"} 0'));
-  assert.ok(!out.includes("ballast_monitor_latency_ms"));
-  assert.ok(!out.includes("ballast_monitor_uptime_24h_percent"));
+  assert.ok(out.includes('ronda_monitor_up{monitor="down-one"} 0'));
+  assert.ok(!out.includes("ronda_monitor_latency_ms"));
+  assert.ok(!out.includes("ronda_monitor_uptime_24h_percent"));
   // Nothing known at all: empty body, no orphan HELP/TYPE.
   assert.equal(buildPrometheusExposition(null, []), "");
   assert.equal(
@@ -180,7 +180,7 @@ test("prometheus label escaping covers backslash, quote, and newline", () => {
   const out = buildPrometheusExposition(null, [
     { name: 'we"ird\\name\nline', up: true, latencyMs: 1, uptime24hPercent: 100 },
   ]);
-  assert.ok(out.includes('ballast_monitor_up{monitor="we\\"ird\\\\name\\nline"} 1'));
+  assert.ok(out.includes('ronda_monitor_up{monitor="we\\"ird\\\\name\\nline"} 1'));
   // The raw newline inside the name must not survive as a line break in the label.
   assert.ok(!out.includes('name\nline'));
 });

@@ -1,6 +1,6 @@
 package main
 
-// Ballast read-only core (mechanism A: per-call Go binary, exits when
+// Ronda read-only core (mechanism A: per-call Go binary, exits when
 // done, low RSS). Read-only only: no process is ever acted on, and nothing
 // is written outside stdout. Mirrors lib/policy.ts,
 // lib/pressure.ts, lib/memory.ts and lib/procs.ts classification/sample rules.
@@ -39,7 +39,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: ballast-core <sample|classify|group> [flags]")
+	fmt.Fprintln(os.Stderr, "usage: ronda-core <sample|classify|group> [flags]")
 	fmt.Fprintln(os.Stderr, "  sample   read /proc/meminfo totals (linux) or vm_stat+sysctl (darwin; --vmstat-file/--sysctl-file fixtures force darwin parsing on any GOOS), print pressure tier JSON")
 	fmt.Fprintln(os.Stderr, "  classify read ps stdin (--stdin/--file) or live (/proc on linux, /bin/ps -eo pid,ppid,rss,comm,args on darwin), print processes by RSS; --group (live only) also attributes by path from a stdin {titles,paths} catalog and prints rows+consumers/threads/byKind")
 	fmt.Fprintln(os.Stderr, "  group    read {rows,titles,minBytes} JSON on stdin, print consumers/threads/byKind")

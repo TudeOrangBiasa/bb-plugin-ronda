@@ -1,5 +1,5 @@
 /**
- * Ballast — backend.
+ * Ronda — backend.
  *
  * Structure mirrors the shape of the problem:
  *
@@ -417,7 +417,7 @@ export default async function plugin(bb: BbPluginApi) {
     if (goCoreWarned) return;
     goCoreWarned = true;
     bb.log.warn(
-      `ballast go core unavailable, using the TypeScript core: ${
+      `ronda go core unavailable, using the TypeScript core: ${
         cause instanceof Error ? cause.message : String(cause)
       }`,
     );
@@ -589,16 +589,16 @@ export default async function plugin(bb: BbPluginApi) {
   }
 
   /**
-   * Ballast's own process tree: this process and its ancestors, and nothing else.
+   * Ronda's own process tree: this process and its ancestors, and nothing else.
    *
    * Ancestors only, emphatically. The plugin runs inside the BB server, so
    * `process.pid` is the server — and *every* process any thread starts is a
    * descendant of it. An earlier version closed over descendants as well,
    * which protected the entire fleet from the plugin whose whole purpose is to
    * reclaim from the fleet: the plan came back with zero candidates and a
-   * headless browser refused as "Ballast's own process tree".
+   * headless browser refused as "Ronda's own process tree".
    *
-   * Nothing is lost by narrowing it. The processes Ballast itself spawns are
+   * Nothing is lost by narrowing it. The processes Ronda itself spawns are
    * `ps` and `vm_stat`, which exit in milliseconds and are excluded by the
    * minimum-age rule long before they could be selected, and the BB app is
    * already unkillable by kind.
@@ -657,7 +657,7 @@ export default async function plugin(bb: BbPluginApi) {
       try {
         const rows = goProcessesToRows(await classifyGoCore());
         if (rows.length === 0) {
-          throw new GoCoreError("ballast-core classify returned an empty process table");
+          throw new GoCoreError("ronda-core classify returned an empty process table");
         }
         return rows;
       } catch (cause) {
@@ -706,7 +706,7 @@ export default async function plugin(bb: BbPluginApi) {
             !Array.isArray(grouped.threads)
           ) {
             throw new GoCoreError(
-              "ballast-core classify --group returned an empty or incomplete process table",
+              "ronda-core classify --group returned an empty or incomplete process table",
             );
           }
           // Belt: argv-carried helper ids survived filtering above (the Go
@@ -1196,7 +1196,7 @@ export default async function plugin(bb: BbPluginApi) {
         // Nobody is at the keyboard. A thread that stops on an approval prompt
         // is worse than no thread at all: the machine stays in trouble and a
         // parked prompt is the only evidence. The blast radius is bounded by
-        // Ballast's own gate rather than by per-call approvals.
+        // Ronda's own gate rather than by per-call approvals.
         permissionMode: "full",
         title,
       });
@@ -1217,7 +1217,7 @@ export default async function plugin(bb: BbPluginApi) {
       return {
         threadId: null,
         started: false,
-        message: "Set an escalation project in Ballast's settings first.",
+        message: "Set an escalation project in Ronda's settings first.",
       };
     }
     const { plan } = await makePlan(config, snap);
@@ -1262,19 +1262,19 @@ export default async function plugin(bb: BbPluginApi) {
       "the answer is to not take it and to say so in your summary.",
       "",
       "Work in this order:",
-      "1. `ballast_status` for the current numbers — they will have moved since this prompt was written.",
-      "2. `ballast_plan` for candidates and their ids.",
-      "3. `ballast_relieve` with `dryRun: true` on the `safe` ids, check the total, then apply them.",
+      "1. `ronda_status` for the current numbers — they will have moved since this prompt was written.",
+      "2. `ronda_plan` for candidates and their ids.",
+      "3. `ronda_relieve` with `dryRun: true` on the `safe` ids, check the total, then apply them.",
       "4. Prefer asking a thread over killing its processes. The plan's `steer:` candidates do this",
-      "   through `ballast_relieve` — that routes to threads that are running right now and never",
+      "   through `ronda_relieve` — that routes to threads that are running right now and never",
       "   queues. Do **not** use `bb thread tell` or `bb thread queue`: those can land in the user's",
       "   composer inbox, where a memory warning is read long after it mattered, by the wrong reader.",
       "5. Leave `disruptive` candidates alone unless nothing else gets headroom above the threshold.",
       "   If you take one, say which and why.",
       "",
-      "Ballast only ever signals processes it classified as disposable, and never agents, editors,",
+      "Ronda only ever signals processes it classified as disposable, and never agents, editors,",
       "browsers, containers or anything it could not identify. Do not use `kill` directly to work",
-      "around that boundary, and do not change Ballast's settings to widen it.",
+      "around that boundary, and do not change Ronda's settings to widen it.",
       "",
       "Finish with a short summary: what you freed, how much headroom came back, what you chose not",
       "to touch, and what a human should decide later. Then stop — do not poll or wait.",
@@ -1556,7 +1556,7 @@ export default async function plugin(bb: BbPluginApi) {
                   `Last probe: ${statusText}, latency ${outcome.latencyMs}ms`,
                   ``,
                   `**Work autonomously and finish in one turn. Do not ask the user anything.**`,
-                  `Nobody is waiting at the keyboard - this thread was started by Ballast's guard because`,
+                  `Nobody is waiting at the keyboard - this thread was started by Ronda's guard because`,
                   `the probe failed ${MONITOR_DOWN_THRESHOLD} times in a row. A question here does not`,
                   `get answered; it just leaves a down service and a parked thread.`,
                   ``,
@@ -1567,8 +1567,8 @@ export default async function plugin(bb: BbPluginApi) {
                   `   is running, and any obvious recent log line explaining the failure.`,
                   `3. Fix it only when the cause and the fix are both obvious and safe (for example a`,
                   `   crashed local service that this machine clearly owns). Otherwise stop and say so.`,
-                  `4. Do not use ballast_relieve or kill processes for this: this is a service outage,`,
-                  `   not memory pressure, and Ballast's relief boundary does not apply here.`,
+                  `4. Do not use ronda_relieve or kill processes for this: this is a service outage,`,
+                  `   not memory pressure, and Ronda's relief boundary does not apply here.`,
                   ``,
                   `Finish with a short summary: what you found, what you did or deliberately did not do,`,
                   `and what a human should decide later. Then stop - do not poll or wait.`,
@@ -2042,11 +2042,11 @@ export default async function plugin(bb: BbPluginApi) {
         (sample.swapInRate > 0 ? `, paging in ${formatRate(sample.swapInRate)}` : "") +
         `. ${pressure.reason}.`,
       "Before starting anything memory-hungry here — a dev server, a build, a browser, a broad test " +
-        "run — check `ballast_status`. Release what you are done with: close Playwright browsers and " +
+        "run — check `ronda_status`. Release what you are done with: close Playwright browsers and " +
         "contexts, stop dev servers you started, let watchers exit.",
       pressure.level === "critical"
         ? "At this level the machine is paging and new allocations may fail or hang. Use " +
-          "`ballast_top` to see who is holding it before you add to it."
+          "`ronda_top` to see who is holding it before you add to it."
         : "",
     ]
       .filter((line) => line !== "")
@@ -2054,14 +2054,14 @@ export default async function plugin(bb: BbPluginApi) {
   });
 
   bb.agents.registerTool({
-    name: "ballast_status",
+    name: "ronda_status",
     description:
       "Report physical memory pressure on this machine: used, headroom, swap, compression, and the " +
       "processes holding the most, grouped by process tree and by BB thread. Use this instead of " +
       "top, vm_stat, ps or memory_pressure whenever a task involves memory, a slow machine, an " +
       "out-of-memory failure, or deciding whether it is safe to start something large.",
     instructions:
-      "Use ballast_status before starting a dev server, a build, or a browser-driven test run on this " +
+      "Use ronda_status before starting a dev server, a build, or a browser-driven test run on this " +
       "machine, and before proposing that anything be killed to free memory.",
     presentation: {
       label: { pending: "Reading memory pressure", completed: "Read memory pressure" },
@@ -2099,9 +2099,9 @@ export default async function plugin(bb: BbPluginApi) {
   });
 
   bb.agents.registerTool({
-    name: "ballast_plan",
+    name: "ronda_plan",
     description:
-      "List processes that can be stopped to free memory, with byte counts and the ids ballast_relieve " +
+      "List processes that can be stopped to free memory, with byte counts and the ids ronda_relieve " +
       "takes. Candidates are graded safe only when nothing can still be waiting on them — orphaned, " +
       "or an abandoned headless browser — and disruptive otherwise. Anything protected is listed " +
       "with the reason it was refused.",
@@ -2122,12 +2122,12 @@ export default async function plugin(bb: BbPluginApi) {
   });
 
   bb.agents.registerTool({
-    name: "ballast_relieve",
+    name: "ronda_relieve",
     description:
-      "Free memory by stopping candidate ids from ballast_plan, or by asking a BB thread to release " +
+      "Free memory by stopping candidate ids from ronda_plan, or by asking a BB thread to release " +
       "what it is holding. Always dry-run first and check the total.",
     instructions:
-      "ballast_relieve only accepts ids minted by ballast_plan, and re-checks each one against the live " +
+      "ronda_relieve only accepts ids minted by ronda_plan, and re-checks each one against the live " +
       "process table before signalling it. It never touches agents, editors, browsers, containers or " +
       "unclassified processes. Never use `kill` to work around that boundary.",
     presentation: {
@@ -2145,7 +2145,7 @@ export default async function plugin(bb: BbPluginApi) {
           content: [
             {
               type: "text" as const,
-              text: "None of those ids are in the current plan. Run ballast_plan with refresh: true.",
+              text: "None of those ids are in the current plan. Run ronda_plan with refresh: true.",
             },
           ],
           isError: true,
@@ -2167,23 +2167,23 @@ export default async function plugin(bb: BbPluginApi) {
   /* ---------------- CLI ---------------- */
 
   bb.cli.register({
-    name: "observe",
+    name: "ronda",
     summary: "Show memory pressure, find what is holding it, and get it back",
     commands: [
-      { name: "status", summary: "Memory pressure and the signals behind it", usage: "bb observe status [--machine <name|hostId>] [--json]" },
-      { name: "top", summary: "Largest consumers, by tree and by thread", usage: "bb observe top [--limit 20] [--machine <name|hostId>] [--json]" },
-      { name: "plan", summary: "Relief candidates with ids", usage: "bb observe plan [--refresh] [--json]" },
+      { name: "status", summary: "Memory pressure and the signals behind it", usage: "bb ronda status [--machine <name|hostId>] [--json]" },
+      { name: "top", summary: "Largest consumers, by tree and by thread", usage: "bb ronda top [--limit 20] [--machine <name|hostId>] [--json]" },
+      { name: "plan", summary: "Relief candidates with ids", usage: "bb ronda plan [--refresh] [--json]" },
       {
         name: "relieve",
         summary: "Free memory (dry run unless --yes)",
-        usage: "bb observe relieve [--id <id>]... [--safe] [--yes] [--json]",
+        usage: "bb ronda relieve [--id <id>]... [--safe] [--yes] [--json]",
       },
-      { name: "log", summary: "What the guard has done", usage: "bb observe log [--limit 20] [--json]" },
-      { name: "restore", summary: "Undo a concurrency throttle", usage: "bb observe restore" },
+      { name: "log", summary: "What the guard has done", usage: "bb ronda log [--limit 20] [--json]" },
+      { name: "restore", summary: "Undo a concurrency throttle", usage: "bb ronda restore" },
       {
         name: "export-metrics",
         summary: "Print the Prometheus text exposition (same payload as GET /metrics)",
-        usage: "bb observe export-metrics",
+        usage: "bb ronda export-metrics",
       },
     ],
     async run(argv) {
@@ -2223,7 +2223,7 @@ export default async function plugin(bb: BbPluginApi) {
           } catch (cause) {
             return {
               exitCode: 1,
-              stderr: `bb observe status: ${cause instanceof Error ? cause.message : String(cause)}\n`,
+              stderr: `bb ronda status: ${cause instanceof Error ? cause.message : String(cause)}\n`,
             };
           }
           if (json) {
@@ -2249,7 +2249,7 @@ export default async function plugin(bb: BbPluginApi) {
           } catch (cause) {
             return {
               exitCode: 1,
-              stderr: `bb observe top: ${cause instanceof Error ? cause.message : String(cause)}\n`,
+              stderr: `bb ronda top: ${cause instanceof Error ? cause.message : String(cause)}\n`,
             };
           }
           if (json) {
@@ -2300,7 +2300,7 @@ export default async function plugin(bb: BbPluginApi) {
           // answer, not a usage error — say so rather than repeating the flag
           // the user just passed back at them.
           if (ids.length === 0) {
-            return ok("No safe candidates: nothing is orphaned or idle. Run `bb observe plan` to see what is left.");
+            return ok("No safe candidates: nothing is orphaned or idle. Run `bb ronda plan` to see what is left.");
           }
           const dryRun = !args.includes("--yes");
           // An id the plan never minted is refused here rather than reported as
@@ -2312,7 +2312,7 @@ export default async function plugin(bb: BbPluginApi) {
               exitCode: 1,
               stderr:
                 `Not in the current plan: ${unknown.join(", ")}\n` +
-                "Ballast only acts on ids from `bb observe plan`. Run it again for current ids.\n",
+                "Ronda only acts on ids from `bb ronda plan`. Run it again for current ids.\n",
             };
           }
           const result = await runRelief(config, ids, dryRun);

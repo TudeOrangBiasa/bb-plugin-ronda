@@ -1,5 +1,5 @@
 /**
- * The wire contract between Ballast's server and its app bundle.
+ * The wire contract between Ronda's server and its app bundle.
  *
  * Schemas live here rather than in `server.ts` so the CLI, the agent tools and
  * the React app all describe the same shapes. `app.tsx` imports only the
@@ -302,7 +302,7 @@ export type Action = (typeof ACTIONS)[number];
  * A proposed intervention, with an id that `relieve` will take.
  *
  * The id is the whole boundary. Nothing downstream of here accepts a PID from
- * a caller — an agent, the CLI and the panel all hand back ids Ballast minted
+ * a caller — an agent, the CLI and the panel all hand back ids Ronda minted
  * while building this plan, and each one is re-checked against the protected
  * list at the moment it is acted on.
  */

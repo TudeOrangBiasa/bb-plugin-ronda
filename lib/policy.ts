@@ -1,6 +1,6 @@
 /**
  * Pure policy: how often to look, and how to read the two settings that are
- * free text. No plugin host, no I/O — so the rules that decide Ballast's own
+ * free text. No plugin host, no I/O — so the rules that decide Ronda's own
  * cost and its refusal lists can be tested directly.
  */
 import type { PressureLevel } from "./contract";
@@ -14,7 +14,7 @@ import type { PressureLevel } from "./contract";
  * So the configured interval is the *pressured* rate, and a healthy machine is
  * checked six times less often. Since a healthy sample reads only memory
  * totals — no process table, no SDK call — the steady-state cost of running
- * Ballast is a few milliseconds a minute.
+ * Ronda is a few milliseconds a minute.
  */
 export function cadenceMs(config: { sampleSeconds: number }, level: PressureLevel): number {
   const base = config.sampleSeconds * 1000;
@@ -29,7 +29,7 @@ export function cadenceMs(config: { sampleSeconds: number }, level: PressureLeve
  * Parsed permissively and validated hard. A typo must not take the guard
  * offline, so malformed input contributes nothing rather than throwing — but
  * it must never *widen* the set either, since every port in here is one
- * Ballast has agreed not to touch. An absurd range is refused outright rather
+ * Ronda has agreed not to touch. An absurd range is refused outright rather
  * than expanded into tens of thousands of entries.
  */
 export function parsePorts(text: string): Set<number> {

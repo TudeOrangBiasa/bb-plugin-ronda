@@ -131,7 +131,7 @@ test("hwmon selection falls back to coretemp package label, and nulls when no se
 });
 
 test("readHwmonTemp reads a fixture hwmon tree and degrades on a missing root", async () => {
-  const root = mkdtempSync(join(tmpdir(), "ballast-hwmon-"));
+  const root = mkdtempSync(join(tmpdir(), "ronda-hwmon-"));
   const dev = join(root, "hwmon3");
   mkdirSync(dev);
   writeFileSync(join(dev, "name"), "k10temp\n");
@@ -277,10 +277,10 @@ test("rpc pressure/overview/history accept null input like {}, reject other non-
 
 test("detectLocalHostId matches hostname prefix and unique providerless host, refuses ambiguity", () => {
   const hosts = [
-    { id: "host_mac", name: "MacBook Pro Todayz", machineProviderId: "manual" },
-    { id: "host_server", name: "homelab", machineProviderId: null },
+    { id: "host_mac", name: "MacBook Pro", machineProviderId: "manual" },
+    { id: "host_server", name: "demo", machineProviderId: null },
   ];
-  assert.equal(detectLocalHostId(hosts, "homelabtodayz"), "host_server");
+  assert.equal(detectLocalHostId(hosts, "demo-host"), "host_server");
   assert.equal(detectLocalHostId(hosts, "unrelated-host"), "host_server");
   assert.equal(
     detectLocalHostId(
@@ -293,7 +293,7 @@ test("detectLocalHostId matches hostname prefix and unique providerless host, re
     ),
     null,
   );
-  assert.equal(detectLocalHostId([{ id: "h1", name: "homelab", machineProviderId: "manual" }], "homelabtodayz"), "h1");
+  assert.equal(detectLocalHostId([{ id: "h1", name: "demo", machineProviderId: "manual" }], "demo-host"), "h1");
 });
 
 test("host sampling sources are platform-derived, never hardcoded darwin on linux", () => {

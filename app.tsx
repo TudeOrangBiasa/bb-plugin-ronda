@@ -1,4 +1,4 @@
-// Ballast — frontend entry.
+// bb-plugin-ronda — frontend entry.
 //
 // Layout contract: the panel is an APP, not a document. The outermost element
 // is `h-full min-h-0 overflow-hidden` and every scroll happens inside a
@@ -42,7 +42,7 @@ import type { rpcContract } from "./server";
 const OVERVIEW_POLL_MS = 30_000;
 
 /** The panel's rail icon: the Weight glyph with the live RAM-used badge. */
-const RAIL_ICON = "ballast-rail";
+const RAIL_ICON = "ronda-rail";
 
 /* ------------------------------------------------------------------ */
 /* data                                                                */
@@ -280,7 +280,7 @@ function HeroBand({
             type="button"
             onClick={() => setDetailsOpen((open) => !open)}
             aria-expanded={detailsOpen}
-            aria-controls="ballast-hero-details"
+            aria-controls="ronda-hero-details"
             className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <Icon name={detailsOpen ? "Minus" : "Plus"} className="size-3.5" />
@@ -288,7 +288,7 @@ function HeroBand({
           </button>
         </div>
 
-        <div id="ballast-hero-details" className={detailsOpen ? undefined : "hidden sm:block"}>
+        <div id="ronda-hero-details" className={detailsOpen ? undefined : "hidden sm:block"}>
           <GenuiRenderer spec={detailsSpec} bare onAction={onAction} />
         </div>
       </Card>
@@ -296,7 +296,7 @@ function HeroBand({
   );
 }
 
-function BallastPage() {
+function RondaPage() {
   const rpc = useRpc<typeof rpcContract>();
   const [machines, setMachines] = useState<MachineRef[]>([
     { id: "local", name: "This machine", local: true, reachable: true },
@@ -702,11 +702,11 @@ export default definePluginApp((app) => {
   app.experimental_icons.register({ name: RAIL_ICON, component: railIcon("Weight") });
   app.slots.experimental_appOverlay({ id: "rail-feed", component: RailFeed });
   app.slots.navPanel({
-    id: "ballast",
-    title: "Observe",
+    id: "ronda",
+    title: "Ronda",
     icon: RAIL_ICON,
-    path: "ballast",
-    component: BallastPage,
+    path: "ronda",
+    component: RondaPage,
     headerContent: PanelHeaderActions,
   });
   app.slots.homepageSection({

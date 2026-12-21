@@ -1,5 +1,5 @@
 /**
- * What Ballast keeps between samples.
+ * What Ronda keeps between samples.
  *
  * Almost nothing, deliberately. Memory is a live quantity — the process table
  * is re-read every sample and never cached — so the only things worth

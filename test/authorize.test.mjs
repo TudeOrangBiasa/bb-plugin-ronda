@@ -2,7 +2,7 @@
  * The gate.
  *
  * Every test here is a refusal that must hold. If one of these ever goes green
- * by accident, Ballast kills something it should not have — so they are written
+ * by accident, Ronda kills something it should not have — so they are written
  * as "this is refused, and here is the reason", not as "this returns false".
  */
 import assert from "node:assert/strict";
@@ -66,7 +66,7 @@ test("every kind outside the killable four is refused", () => {
   }
 });
 
-test("Ballast's own process tree is refused even when it looks killable", () => {
+test("Ronda's own process tree is refused even when it looks killable", () => {
   const result = authorize(consumer(), [row()], config, new Set([100]));
   assert.equal(result.ok, false);
   assert.match(result.refusal, /own process tree/);

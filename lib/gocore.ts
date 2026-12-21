@@ -1,6 +1,6 @@
 /**
- * Thin shim over the read-only Go core (`bin/ballast-core`, sources in
- * `go/ballast-core/`). Per-call spawn: the binary exits when done, so it
+ * Thin shim over the read-only Go core (`bin/ronda-core`, sources in
+ * `go/ronda-core/`). Per-call spawn: the binary exits when done, so it
  * costs nothing while idle. Every function here throws `GoCoreError` on any
  * failure (missing binary, timeout, bad output) and the caller falls back
  * to the TypeScript paths in `lib/memory.ts` / `lib/procs.ts`.
@@ -116,14 +116,14 @@ let cachedBin: string | null = null;
 let cachedEnvBin: string | undefined;
 
 /**
- * Find the Go binary. Order: `BALLAST_CORE_BIN`, then `bin/ballast-core`
+ * Find the Go binary. Order: `RONDA_CORE_BIN`, then `bin/ronda-core`
  * relative to this module (covers both source layout `lib/` and the bundled
- * `dist/` layout), then `./bin/ballast-core` under the working directory.
+ * `dist/` layout), then `./bin/ronda-core` under the working directory.
  * A successful probe is cached for the life of the plugin load; failures
  * are re-probed on the next call so building the binary late still works.
  */
 export function resolveGoCoreBin(): string {
-  const envBin = process.env.BALLAST_CORE_BIN;
+  const envBin = process.env.RONDA_CORE_BIN;
   if (envBin !== undefined && envBin !== "") {
     if (cachedBin !== null && cachedEnvBin === envBin) return cachedBin;
     cachedEnvBin = envBin;
@@ -133,14 +133,14 @@ export function resolveGoCoreBin(): string {
   if (cachedBin !== null && cachedEnvBin === undefined) return cachedBin;
 
   if (platform() !== "linux") {
-    throw new GoCoreError(`ballast-core is linux-only (this host is ${platform()})`);
+    throw new GoCoreError(`ronda-core is linux-only (this host is ${platform()})`);
   }
   const moduleDir = dirname(fileURLToPath(import.meta.url));
   const candidates = [
-    join(moduleDir, "..", "bin", "ballast-core"),
-    join(moduleDir, "bin", "ballast-core"),
-    join(moduleDir, "..", "..", "bin", "ballast-core"),
-    join(process.cwd(), "bin", "ballast-core"),
+    join(moduleDir, "..", "bin", "ronda-core"),
+    join(moduleDir, "bin", "ronda-core"),
+    join(moduleDir, "..", "..", "bin", "ronda-core"),
+    join(process.cwd(), "bin", "ronda-core"),
   ];
   for (const candidate of candidates) {
     try {
@@ -152,7 +152,7 @@ export function resolveGoCoreBin(): string {
       // Keep probing the next candidate.
     }
   }
-  throw new GoCoreError(`ballast-core binary not found (looked in ${candidates.join(", ")})`);
+  throw new GoCoreError(`ronda-core binary not found (looked in ${candidates.join(", ")})`);
 }
 
 function parseGoCoreOutput<T>(args: string[], stdout: string): T {
@@ -165,7 +165,7 @@ function parseGoCoreOutput<T>(args: string[], stdout: string): T {
     return parsed as T;
   } catch (cause) {
     throw new GoCoreError(
-      `ballast-core ${args[0] ?? ""} returned unparseable output: ${
+      `ronda-core ${args[0] ?? ""} returned unparseable output: ${
         cause instanceof Error ? cause.message : String(cause)
       }`,
     );
@@ -189,7 +189,7 @@ async function runGoCore<T>(args: string[], timeoutMs: number): Promise<T> {
         : "";
     const message = cause instanceof Error ? cause.message : String(cause);
     throw new GoCoreError(
-      `ballast-core ${args[0] ?? ""} failed: ${message}${stderr === "" ? "" : ` (${stderr.slice(0, 200)})`}`,
+      `ronda-core ${args[0] ?? ""} failed: ${message}${stderr === "" ? "" : ` (${stderr.slice(0, 200)})`}`,
     );
   }
   return parseGoCoreOutput<T>(args, stdout);
@@ -247,13 +247,13 @@ async function runGoCoreWithStdin<T>(
         cause instanceof GoCoreError
           ? cause
           : new GoCoreError(
-              `ballast-core ${args[0] ?? ""} failed: ${cause instanceof Error ? cause.message : String(cause)}`,
+              `ronda-core ${args[0] ?? ""} failed: ${cause instanceof Error ? cause.message : String(cause)}`,
             ),
       );
     };
     const timer = setTimeout(() => {
       killChild();
-      fail(new GoCoreError(`ballast-core ${args[0] ?? ""} timed out after ${timeoutMs}ms`));
+      fail(new GoCoreError(`ronda-core ${args[0] ?? ""} timed out after ${timeoutMs}ms`));
     }, timeoutMs);
     child.on("error", (cause) => {
       killChild();
@@ -264,7 +264,7 @@ async function runGoCoreWithStdin<T>(
       outBytes += chunk.length;
       if (outBytes > GO_CORE_MAX_BUFFER) {
         killChild();
-        fail(new GoCoreError(`ballast-core ${args[0] ?? ""} exceeded max output buffer`));
+        fail(new GoCoreError(`ronda-core ${args[0] ?? ""} exceeded max output buffer`));
         return;
       }
       outChunks.push(chunk);
@@ -291,7 +291,7 @@ async function runGoCoreWithStdin<T>(
         const stderr = Buffer.concat(errChunks).toString("utf8").trim().slice(0, 200);
         rejectPromise(
           new GoCoreError(
-            `ballast-core ${args[0] ?? ""} failed with exit code ${code}${stderr === "" ? "" : ` (${stderr})`}`,
+            `ronda-core ${args[0] ?? ""} failed with exit code ${code}${stderr === "" ? "" : ` (${stderr})`}`,
           ),
         );
         return;
@@ -380,7 +380,7 @@ export async function sampleGoCore(options: GoSampleOptions): Promise<GoSampleOu
     out.thresholds === null ||
     typeof out.thresholds !== "object"
   ) {
-    throw new GoCoreError("ballast-core sample returned an incomplete object");
+    throw new GoCoreError("ronda-core sample returned an incomplete object");
   }
   return out;
 }
@@ -406,7 +406,7 @@ export async function groupGoCore(
   const input = JSON.stringify({ rows, titles: Object.fromEntries(titles) });
   const out = await runGoCoreWithStdin<GoGroupOutput>(["group"], input, GROUP_TIMEOUT_MS);
   if (!Array.isArray(out.consumers) || !Array.isArray(out.threads) || !Array.isArray(out.byKind)) {
-    throw new GoCoreError("ballast-core group returned an incomplete object");
+    throw new GoCoreError("ronda-core group returned an incomplete object");
   }
   return out;
 }
@@ -440,7 +440,7 @@ export async function liveGroupGoCore(
     LIVEGROUP_TIMEOUT_MS,
   );
   if (!Array.isArray(out.rows) || !Array.isArray(out.consumers) || !Array.isArray(out.threads)) {
-    throw new GoCoreError("ballast-core classify --group returned an incomplete object");
+    throw new GoCoreError("ronda-core classify --group returned an incomplete object");
   }
   return out;
 }
@@ -448,7 +448,7 @@ export async function liveGroupGoCore(
 export async function classifyGoCore(): Promise<GoClassifyOutput> {
   const out = await runGoCore<GoClassifyOutput>(["classify", "--top", "0"], CLASSIFY_TIMEOUT_MS);
   if (!Array.isArray(out.processes)) {
-    throw new GoCoreError("ballast-core classify returned no process list");
+    throw new GoCoreError("ronda-core classify returned no process list");
   }
   return out;
 }

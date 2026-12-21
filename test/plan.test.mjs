@@ -100,7 +100,7 @@ test("an orphaned test runner is safe; an idle one with a live parent is not", (
 
 test("an idle build tool with a live parent is NOT safe", () => {
   // Regression, and the worst bug this plugin has had. Grading "idle build
-  // tool" as safe made Ballast terminate BB's own `esbuild --service`, which
+  // tool" as safe made Ronda terminate BB's own `esbuild --service`, which
   // sits at 0% CPU between requests by design. Every plugin install after that
   // failed with "The service is no longer running" until BB was restarted.
   const idleTool = { kind: "toolchain", cpuPercent: 0, ageSeconds: 7200 };

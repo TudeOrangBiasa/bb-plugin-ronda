@@ -8,7 +8,7 @@
  * genuinely unused. It counts inactive and speculative pages as free, so it
  * stays reassuring right up until the machine starts paging.
  *
- * So Ballast reads `vm_stat` page classes directly and reconstructs the four
+ * So Ronda reads `vm_stat` page classes directly and reconstructs the four
  * numbers Activity Monitor shows, plus the two rates that actually predict
  * trouble: swap-in and compression. On Linux the same shape comes out of
  * /proc/meminfo, where `MemAvailable` is the kernel's own answer to the
@@ -101,7 +101,7 @@ export function swapCounters(pages: Map<string, number>): { swapInPages: number;
 /*                                                                      */
 /* Stateless per call, like the swap cursor above: percents are a     */
 /* delta between this reading and the previous counters the caller    */
-/* stored. Linux formulas (also in go/ballast-core/cpu.go):           */
+/* stored. Linux formulas (also in go/ronda-core/cpu.go):           */
 /* userPercent includes nice, systemPercent is system+irq+softirq     */
 /* +steal, iowait counts as idle-side, usedPercent is user+system.    */
 /* No previous counters, zero elapsed, or a backwards counter yields  */
@@ -220,7 +220,7 @@ export function parseVmLoadavg(text: string): Pick<CpuSample, "load1" | "load5" 
 /* "Tctl", else the first package/core/tctl sensor on coretemp or      */
 /* k10temp; GPU from amdgpu "edge". Darwin has no unprivileged         */
 /* Celsius sensor on Apple Silicon, so `pmset -g therm` pressure and   */
-/* speed limit stand in. Go twin: go/ballast-core/temp.go.             */
+/* speed limit stand in. Go twin: go/ronda-core/temp.go.             */
 /* ------------------------------------------------------------------ */
 
 export interface HwmonSensor {

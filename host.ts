@@ -1,5 +1,5 @@
 /**
- * Ballast's bb.host entry: runs on the enrolled target machine (the Mac)
+ * Ronda's bb.host entry: runs on the enrolled target machine (the Mac)
  * and answers two read-only RPCs for the server entry.
  *
  *   sample    memory totals + pressure grade for the target machine
@@ -23,7 +23,7 @@
  * lib/host-contract.ts). rowsTotal/rowsTruncated report the trim.
  *
  * This module deliberately does not import lib/gocore.ts: that shim
- * resolves the linux bin/ballast-core path and would drag linux-only
+ * resolves the linux bin/ronda-core path and would drag linux-only
  * strings into the host bundle. The two small mappings it needs are
  * duplicated here (goRowsToProcessRows equivalent below).
  */
@@ -107,23 +107,23 @@ function runGoBinary(
       }
       rejectPromise(cause instanceof Error ? cause : new Error(String(cause)));
     };
-    const onAbort = (): void => fail(new Error(`ballast-core ${args[0]} aborted`));
+    const onAbort = (): void => fail(new Error(`ronda-core ${args[0]} aborted`));
     if (options.signal !== undefined) {
       if (options.signal.aborted) {
-        fail(new Error(`ballast-core ${args[0]} aborted before spawn`));
+        fail(new Error(`ronda-core ${args[0]} aborted before spawn`));
         return;
       }
       options.signal.addEventListener("abort", onAbort, { once: true });
     }
     const timer = setTimeout(
-      () => fail(new Error(`ballast-core ${args[0]} timed out after ${options.timeoutMs}ms`)),
+      () => fail(new Error(`ronda-core ${args[0]} timed out after ${options.timeoutMs}ms`)),
       options.timeoutMs,
     );
     child.on("error", fail);
     child.stdout.on("data", (chunk: Buffer) => {
       outBytes += chunk.length;
       if (outBytes > GO_STDOUT_CAP_BYTES) {
-        fail(new Error(`ballast-core ${args[0]} exceeded ${GO_STDOUT_CAP_BYTES} byte stdout cap`));
+        fail(new Error(`ronda-core ${args[0]} exceeded ${GO_STDOUT_CAP_BYTES} byte stdout cap`));
         return;
       }
       outChunks.push(chunk);
@@ -137,7 +137,7 @@ function runGoBinary(
       settled = true;
       cleanup();
       if (code !== 0) {
-        rejectPromise(new Error(`ballast-core ${args[0]} exited ${code}`));
+        rejectPromise(new Error(`ronda-core ${args[0]} exited ${code}`));
         return;
       }
       resolvePromise({ stdout: Buffer.concat(outChunks).toString("utf8") });
@@ -154,7 +154,7 @@ function parseGoJsonObject(args0: string, stdout: string): Record<string, unknow
   const line = stdout.trim().split("\n")[0] ?? "";
   const parsed: unknown = JSON.parse(line);
   if (parsed === null || typeof parsed !== "object") {
-    throw new Error(`ballast-core ${args0} returned a non-object`);
+    throw new Error(`ronda-core ${args0} returned a non-object`);
   }
   return parsed as Record<string, unknown>;
 }
@@ -337,13 +337,13 @@ async function sampleViaGo(
   const num = (key: string): number => {
     const value = out[key];
     if (typeof value !== "number" || !Number.isFinite(value)) {
-      throw new Error(`ballast-core sample missing numeric ${key}`);
+      throw new Error(`ronda-core sample missing numeric ${key}`);
     }
     return value;
   };
   const signalsRaw = out.signals;
   if (!Array.isArray(signalsRaw) || typeof out.level !== "string" || typeof out.reason !== "string") {
-    throw new Error("ballast-core sample returned an incomplete object");
+    throw new Error("ronda-core sample returned an incomplete object");
   }
   const signals = signalsRaw.map((raw) => {
     const s = raw as { level?: unknown; detail?: unknown };
@@ -437,9 +437,9 @@ async function snapshotViaGo(
   );
   const out = parseGoJsonObject("classify", stdout);
   if (!Array.isArray(out.rows) || !Array.isArray(out.consumers) || !Array.isArray(out.threads)) {
-    throw new Error("ballast-core classify --group returned an incomplete object");
+    throw new Error("ronda-core classify --group returned an incomplete object");
   }
-  if (out.rows.length === 0) throw new Error("ballast-core classify --group returned no rows");
+  if (out.rows.length === 0) throw new Error("ronda-core classify --group returned no rows");
   const helperThreadIds = helperThreadIdsFromTitles(new Map(Object.entries(input.titles)));
   const fullRows = stripHelperThreadRows(
     goRowsToProcessRows(out.rows as unknown[]),

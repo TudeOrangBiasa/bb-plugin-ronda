@@ -1,12 +1,12 @@
 /**
- * Prometheus text exposition (format 0.0.4) for Ballast, as a pure builder:
+ * Prometheus text exposition (format 0.0.4) for Ronda, as a pure builder:
  * a flat gauge sample plus per-monitor series in, exposition string out.
  * No HTTP, no store, no SDK in here, so the whole surface is unit-testable
  * without a plugin host (see test/phase3-backend.test.mjs).
  *
  * Rules the builder enforces:
  * - Null or non-finite values omit their series entirely. An unknown value
- *   is never exported as 0: for ballast_monitor_up that would report a
+ *   is never exported as 0: for ronda_monitor_up that would report a
  *   never-probed monitor as down.
  * - HELP and TYPE lines are emitted once per metric family, and only when
  *   the family has at least one series to carry them.
@@ -59,7 +59,7 @@ export function prometheusSampleFromMemory(sample: MemorySample): PrometheusSamp
 
 /**
  * Stored metric row to flat gauges. metric_samples has no used-bytes
- * column, so ballast_used_bytes is null (omitted) on this path; every
+ * column, so ronda_used_bytes is null (omitted) on this path; every
  * other gauge maps straight across.
  */
 export function prometheusSampleFromMetricPoint(point: MetricPoint): PrometheusSample {
@@ -82,7 +82,7 @@ export function prometheusSampleFromMetricPoint(point: MetricPoint): PrometheusS
  * (monitor.lastOk), not the derived display state: a single failure is
  * already a failed probe even before the down transition confirms, and a
  * paused monitor still reports its last known outcome. Never probed
- * (lastOk null) exports no ballast_monitor_up series at all.
+ * (lastOk null) exports no ronda_monitor_up series at all.
  */
 export function prometheusMonitorFrom(monitor: MonitorWithUptime): PrometheusMonitorSeries {
   return {
@@ -128,16 +128,16 @@ export function buildPrometheusExposition(
   };
 
   if (sample !== null) {
-    gauge("ballast_headroom_bytes", "Bytes available before the machine must compress or page.", sample.headroomBytes);
-    gauge("ballast_used_bytes", "Bytes in use (app plus wired plus compressed).", sample.usedBytes);
-    gauge("ballast_swap_used_bytes", "Bytes of swap currently in use.", sample.swapUsedBytes);
-    gauge("ballast_compressed_bytes", "Bytes held compressed in RAM.", sample.compressedBytes);
-    gauge("ballast_cpu_used_percent", "Whole-machine CPU used percent, 0 to 100.", sample.cpuUsedPercent);
-    gauge("ballast_load1", "One-minute load average.", sample.load1);
-    gauge("ballast_cpu_temp_celsius", "CPU temperature in Celsius, when a sensor reports it.", sample.cpuCelsius);
-    gauge("ballast_gpu_temp_celsius", "GPU temperature in Celsius, when a sensor reports it.", sample.gpuCelsius);
-    gauge("ballast_gpu_busy_percent", "GPU busy percent, 0 to 100, when reported.", sample.gpuBusyPercent);
-    gauge("ballast_vcn_busy_percent", "Video decode/encode block busy percent, 0 to 100, when reported.", sample.vcnBusyPercent);
+    gauge("ronda_headroom_bytes", "Bytes available before the machine must compress or page.", sample.headroomBytes);
+    gauge("ronda_used_bytes", "Bytes in use (app plus wired plus compressed).", sample.usedBytes);
+    gauge("ronda_swap_used_bytes", "Bytes of swap currently in use.", sample.swapUsedBytes);
+    gauge("ronda_compressed_bytes", "Bytes held compressed in RAM.", sample.compressedBytes);
+    gauge("ronda_cpu_used_percent", "Whole-machine CPU used percent, 0 to 100.", sample.cpuUsedPercent);
+    gauge("ronda_load1", "One-minute load average.", sample.load1);
+    gauge("ronda_cpu_temp_celsius", "CPU temperature in Celsius, when a sensor reports it.", sample.cpuCelsius);
+    gauge("ronda_gpu_temp_celsius", "GPU temperature in Celsius, when a sensor reports it.", sample.gpuCelsius);
+    gauge("ronda_gpu_busy_percent", "GPU busy percent, 0 to 100, when reported.", sample.gpuBusyPercent);
+    gauge("ronda_vcn_busy_percent", "Video decode/encode block busy percent, 0 to 100, when reported.", sample.vcnBusyPercent);
   }
 
   const upSeries = monitors
@@ -145,11 +145,11 @@ export function buildPrometheusExposition(
     .filter((row) => row.value !== null);
   if (upSeries.length > 0) {
     lines.push(
-      "# HELP ballast_monitor_up 1 when the last probe succeeded, 0 when it failed.",
-      "# TYPE ballast_monitor_up gauge",
+      "# HELP ronda_monitor_up 1 when the last probe succeeded, 0 when it failed.",
+      "# TYPE ronda_monitor_up gauge",
     );
     for (const row of upSeries) {
-      lines.push(`ballast_monitor_up{monitor="${escapePrometheusLabelValue(row.monitor.name)}"} ${formatValue(row.value as number)}`);
+      lines.push(`ronda_monitor_up{monitor="${escapePrometheusLabelValue(row.monitor.name)}"} ${formatValue(row.value as number)}`);
     }
   }
 
@@ -158,11 +158,11 @@ export function buildPrometheusExposition(
     .filter((row) => row.value !== null);
   if (latencySeries.length > 0) {
     lines.push(
-      "# HELP ballast_monitor_latency_ms Last probe latency in milliseconds.",
-      "# TYPE ballast_monitor_latency_ms gauge",
+      "# HELP ronda_monitor_latency_ms Last probe latency in milliseconds.",
+      "# TYPE ronda_monitor_latency_ms gauge",
     );
     for (const row of latencySeries) {
-      lines.push(`ballast_monitor_latency_ms{monitor="${escapePrometheusLabelValue(row.monitor.name)}"} ${formatValue(row.value as number)}`);
+      lines.push(`ronda_monitor_latency_ms{monitor="${escapePrometheusLabelValue(row.monitor.name)}"} ${formatValue(row.value as number)}`);
     }
   }
 
@@ -171,11 +171,11 @@ export function buildPrometheusExposition(
     .filter((row) => row.value !== null);
   if (uptimeSeries.length > 0) {
     lines.push(
-      "# HELP ballast_monitor_uptime_24h_percent Probe success percent over the last 24 hours.",
-      "# TYPE ballast_monitor_uptime_24h_percent gauge",
+      "# HELP ronda_monitor_uptime_24h_percent Probe success percent over the last 24 hours.",
+      "# TYPE ronda_monitor_uptime_24h_percent gauge",
     );
     for (const row of uptimeSeries) {
-      lines.push(`ballast_monitor_uptime_24h_percent{monitor="${escapePrometheusLabelValue(row.monitor.name)}"} ${formatValue(row.value as number)}`);
+      lines.push(`ronda_monitor_uptime_24h_percent{monitor="${escapePrometheusLabelValue(row.monitor.name)}"} ${formatValue(row.value as number)}`);
     }
   }
 

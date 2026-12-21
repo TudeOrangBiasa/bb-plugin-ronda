@@ -265,7 +265,7 @@ export function ReliefPanel({
       <RiskGroup
         risk="protected"
         title="Refused"
-        description="Big enough to notice, and Ballast will not touch them. Here is why."
+        description="Big enough to notice, and Ronda will not touch them. Here is why."
         candidates={protectedRows}
         selected={selected}
       />

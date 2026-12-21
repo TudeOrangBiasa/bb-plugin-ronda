@@ -259,7 +259,7 @@ const psFixture = `    PID    PPID   RSS COMMAND         COMMAND
 1015       1  64000 systemd         /usr/lib/systemd/systemd --system
 1017       1 102400 chrome-headless-shell /opt/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell --headless=old --no-sandbox --remote-debugging-pipe
 1018    1004  51200 Chromium        /opt/chromium/Chromium --type=renderer --headless
-1019       1 900000 node            node /home/todayz/bb-app/server/dist/index.js
+1019       1 900000 node            node /home/demo/bb-app/server/dist/index.js
 `
 
 func kindOfCommand(command string) ProcessKind {
@@ -456,13 +456,13 @@ func TestEnrichProtectedPort(t *testing.T) {
 
 func TestExtendedPsFormatCompat(t *testing.T) {
 	// Bonus compat: lib/procs.ts readProcesses() ps shape (pid ppid rss etime pcpu user command).
-	line := " 2001 2000 102400 01:02:03 12.5 todayz node /repo/server.js\n"
+	line := " 2001 2000 102400 01:02:03 12.5 demo node /repo/server.js\n"
 	rows, err := parsePs(strings.NewReader(line))
 	if err != nil || len(rows) != 1 {
 		t.Fatalf("rows=%v err=%v", rows, err)
 	}
 	r := rows[0]
-	if r.AgeSeconds != 3723 || r.CPUPercent != 12.5 || r.User != "todayz" || r.Name != "node" {
+	if r.AgeSeconds != 3723 || r.CPUPercent != 12.5 || r.User != "demo" || r.Name != "node" {
 		t.Fatalf("extended row = %+v", r)
 	}
 	if r.RSSBytes != 102400*1024 {

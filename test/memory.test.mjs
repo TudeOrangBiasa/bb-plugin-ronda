@@ -1,7 +1,7 @@
 /**
  * The parsers, against real output.
  *
- * These fixtures are verbatim from the machine Ballast was written on, at the
+ * These fixtures are verbatim from the machine Ronda was written on, at the
  * moment it was holding 5.2 GB of swap while `memory_pressure` claimed 61%
  * free. That disagreement is the reason this module exists, so it is the case
  * the tests pin.

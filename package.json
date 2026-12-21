@@ -1,19 +1,21 @@
 {
-  "name": "bb-plugin-observe",
-  "version": "0.2.0",
-  "description": "Machine observability for BB: memory pressure, CPU/GPU/disk/network telemetry, service monitors and a graded relief ladder.",
+  "name": "bb-plugin-ronda",
+  "version": "1.0.0",
+  "description": "Machine observability for BB: memory pressure, CPU/GPU/disk/network telemetry, service monitors, and a graded relief ladder.",
   "license": "MIT",
-  "author": "Braedon Saunders",
+  "author": "Braedon Saunders and contributors",
   "type": "module",
   "keywords": [
-    "bb",
     "bb-plugin",
+    "bb",
     "memory",
     "ram",
     "pressure",
-    "dashboard",
-    "observe",
-    "observability"
+    "monitoring",
+    "observability",
+    "telemetry",
+    "gpu",
+    "services"
   ],
   "scripts": {
     "test": "node --experimental-strip-types --import ./test/loader.mjs --test test/*.test.mjs",
@@ -30,15 +32,20 @@
     "skills",
     "assets",
     "components.json",
-    "README.md"
+    "README.md",
+    "PLUGIN_OVERVIEW.md",
+    "CREDITS.md",
+    "LICENSE",
+    "docs",
+    "screenshots"
   ],
   "engines": {
     "bb": ">=0.46",
     "bbPluginSdk": ">=0.6.37"
   },
   "bb": {
-    "name": "Observe",
-    "description": "See where your machine resources went: live metrics, service monitors, and relief before it starts paging.",
+    "name": "Ronda",
+    "description": "Watch memory, CPU, disk, and network per BB thread, and shed load before the machine starts paging.",
     "branding": {
       "icon": "./assets/icon.svg"
     },
@@ -82,5 +89,23 @@
     "sonner": "^1.7.4",
     "tailwind-merge": "^3.4.0",
     "vaul": "^1.1.2"
+  },
+  "homepage": "https://github.com/TudeOrangBiasa/bb-plugin-ronda#readme",
+  "bugs": {
+    "url": "https://github.com/TudeOrangBiasa/bb-plugin-ronda/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TudeOrangBiasa/bb-plugin-ronda.git"
+  },
+  "bbMarketplace": {
+    "category": "utilities",
+    "secondaryCategories": [
+      "thread-management"
+    ],
+    "screenshots": [
+      "./screenshots/ronda-overview.png",
+      "./screenshots/ronda-telemetry.png"
+    ]
   }
 }

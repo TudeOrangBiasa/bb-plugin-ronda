@@ -28,7 +28,7 @@ test("selectHostBinary resolves darwin arch keys and refuses others", () => {
 
 test("binaryFileName carries arch and sha8 stamp", () => {
   const asset = selectHostBinary("arm64");
-  assert.equal(binaryFileName(asset), `ballast-core-arm64-${asset.sha256.slice(0, 8)}`);
+  assert.equal(binaryFileName(asset), `ronda-core-arm64-${asset.sha256.slice(0, 8)}`);
 });
 
 test("embedded asset bytes match their declared size and sha256", () => {
@@ -41,7 +41,7 @@ test("embedded asset bytes match their declared size and sha256", () => {
 });
 
 test("ensureHostBinary writes, reuses, and rewrites a tampered file", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "ballast-hostbin-"));
+  const dir = await mkdtemp(join(tmpdir(), "ronda-hostbin-"));
   try {
     const path = await ensureHostBinary(dir, "arm64");
     const first = await readFile(path);

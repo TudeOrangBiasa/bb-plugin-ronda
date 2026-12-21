@@ -1,5 +1,5 @@
 /**
- * Declarative generative-UI spec for the Ballast panel.
+ * Declarative generative-UI spec for the Ronda panel.
  *
  * The server builds a bounded UI tree (`UiNode`) from the same read paths the
  * handwritten panel used, and the frontend interprets it with a generic

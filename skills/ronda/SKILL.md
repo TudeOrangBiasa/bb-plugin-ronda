@@ -1,16 +1,16 @@
 ---
-name: observe
-description: "Diagnose and relieve physical memory pressure on this machine. Use when a build or test run is killed, a command hangs or crawls, the machine starts paging, the user asks what is eating their RAM, or Observe escalates memory pressure to you."
+name: ronda
+description: "Diagnose and relieve physical memory pressure on this machine. Use when a build or test run is killed, a command hangs or crawls, the machine starts paging, the user asks what is eating their RAM, or Ronda escalates memory pressure to you."
 ---
 
-# Memory pressure
+# Ronda memory pressure
 
-Observe reads physical memory and attributes it to process trees and BB
+Ronda reads physical memory and attributes it to process trees and BB
 threads. Use its tools instead of `top`, `vm_stat`, `ps` or `memory_pressure`.
 
 ## Read the numbers first
 
-`ballast_status` reports used, headroom, swap, compression, and the largest
+`ronda_status` reports used, headroom, swap, compression, and the largest
 consumers grouped by tree and by thread.
 
 The number that matters is **headroom** — free plus clean file cache plus
@@ -25,19 +25,19 @@ pages parked there since yesterday cost nothing.
 
 ## Relieve it
 
-1. `ballast_plan` lists candidates with ids, graded `safe` or `disruptive`, plus
+1. `ronda_plan` lists candidates with ids, graded `safe` or `disruptive`, plus
    anything refused and why.
 2. **Prefer asking over killing.** If a BB thread is holding the memory, message
    it with `bb thread tell <id>` and ask it to close Playwright browsers and
    stop dev servers. That costs the thread a turn. Killing its processes costs
    its work.
-3. `ballast_relieve` with `dryRun: true`, check the total, then apply.
+3. `ronda_relieve` with `dryRun: true`, check the total, then apply.
 4. Take `disruptive` candidates only when nothing else gets headroom above the
    threshold, and say which ones you took.
 
 ## The boundary
 
-`ballast_relieve` takes only ids that `ballast_plan` minted, and re-checks each
+`ronda_relieve` takes only ids that `ronda_plan` minted, and re-checks each
 one against the live process table before signalling it — a recycled PID is
 refused, not killed.
 
@@ -63,10 +63,10 @@ believe something outside it must be stopped, say so and let the user decide.
 ## Commands
 
 ```sh
-bb observe status              # pressure and the signals behind it
-bb observe top --limit 20      # largest consumers, by tree and by thread
-bb observe plan                # candidates with ids
-bb observe relieve --safe      # dry run; add --yes to apply
-bb observe log                 # what the guard has done
-bb observe restore             # undo a concurrency throttle
+bb ronda status              # pressure and the signals behind it
+bb ronda top --limit 20      # largest consumers, by tree and by thread
+bb ronda plan                # candidates with ids
+bb ronda relieve --safe      # dry run; add --yes to apply
+bb ronda log                 # what the guard has done
+bb ronda restore             # undo a concurrency throttle
 ```

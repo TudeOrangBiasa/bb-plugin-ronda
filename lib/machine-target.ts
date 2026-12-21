@@ -7,8 +7,8 @@
  * only be answered by heuristic, in priority order:
  *
  * 1. Hostname match: the enrolled name equals os.hostname(), or one is a
- *    prefix of the other (the server host here is enrolled as "homelab"
- *    while its hostname is "homelabtodayz"). Prefix matching requires the
+ *    prefix of the other (for example, an enrolled name of "local" for a
+ *    host whose hostname is "demo-host"). Prefix matching requires the
  *    shorter string to be at least 4 characters, and the match must be
  *    unique across the list.
  * 2. Providerless uniqueness: exactly one host has machineProviderId null.

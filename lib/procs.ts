@@ -2,7 +2,7 @@
  * The process table, classified.
  *
  * Classification is not decoration — it is the safety model. Every decision
- * Ballast is allowed to make about a process follows from what kind it is, so
+ * Ronda is allowed to make about a process follows from what kind it is, so
  * a pattern that mislabels an editor as a test runner is a bug that deletes
  * someone's unsaved work. The rules below are therefore deliberately narrow:
  * anything that does not match a specific, evidence-carrying pattern falls
@@ -93,7 +93,7 @@ export function helperThreadIdsFromTitles(titles: ReadonlyMap<string, string>): 
  * workspace with one arbitrary thread. Unique paths survive, longest first,
  * so a unique nested worktree still wins over a unique parent. Rows already
  * carrying a threadId from argv are untouched. Go twin:
- * attributeByPath in go/ballast-core/livegroup.go (parity tested there).
+ * attributeByPath in go/ronda-core/livegroup.go (parity tested there).
  */
 export function attributeByPath(
   rows: ProcessRow[],
@@ -153,7 +153,7 @@ export function stripHelperThreadConsumers(
  * A headless or automation-driven browser, as distinct from the one the user
  * is reading this in.
  *
- * The distinction is the entire reason Ballast can be trusted to kill
+ * The distinction is the entire reason Ronda can be trusted to kill
  * browsers: every pattern here requires a flag that only an automation harness
  * passes. `--type=` is excluded so a tree collapses to its parent rather than
  * offering 30 individually-killable renderers.
@@ -304,7 +304,7 @@ export function isShimCommand(command: string, name: string): boolean {
  * The container id a group should be captioned with (Phase 4): the shim
  * root's own id when the root is a containerd-shim, else the sole
  * distinct member id, else a strict-majority id, else null. Go twin:
- * dominantContainerID in go/ballast-core/group.go.
+ * dominantContainerID in go/ronda-core/group.go.
  */
 export function dominantContainerIdShort(root: ProcessRow, members: readonly ProcessRow[]): string | null {
   if (root.containerIdShort != null && isShimCommand(root.command, root.name)) {

@@ -1,4 +1,4 @@
-// Ballast service monitors (Phase 2): user-defined HTTP(S) targets the
+// Ronda service monitors (Phase 2): user-defined HTTP(S) targets the
 // local guard probes on an interval. Local-host probes only: when a remote
 // machine is selected this panel is read-only, mirroring the Relief tab.
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
@@ -98,7 +98,7 @@ function MonitorEditForm({
   onDirty: () => void;
 }) {
   const { monitor } = view;
-  const idPrefix = `ballast-monitor-edit-${monitor.id}`;
+  const idPrefix = `ronda-monitor-edit-${monitor.id}`;
   const [name, setName] = useState(monitor.name);
   const [url, setUrl] = useState(monitor.url);
   const [intervalDraft, setIntervalDraft] = useState(String(monitor.intervalSec));
@@ -519,11 +519,11 @@ export function ServicesPanel({
           <h3 className="text-sm font-medium">Add monitor</h3>
           <div className="grid items-end gap-3 sm:grid-cols-[1fr_1.4fr_7rem_6rem_6rem_auto]">
             <div>
-              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ballast-monitor-name">
+              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ronda-monitor-name">
                 Name
               </label>
               <Input
-                id="ballast-monitor-name"
+                id="ronda-monitor-name"
                 value={name}
                 placeholder="Homelab health"
                 className="mt-1 h-8"
@@ -534,11 +534,11 @@ export function ServicesPanel({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ballast-monitor-url">
+              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ronda-monitor-url">
                 URL
               </label>
               <Input
-                id="ballast-monitor-url"
+                id="ronda-monitor-url"
                 value={url}
                 placeholder="https://nas.local/health"
                 inputMode="url"
@@ -552,11 +552,11 @@ export function ServicesPanel({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ballast-monitor-interval">
+              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ronda-monitor-interval">
                 Interval (seconds)
               </label>
               <Input
-                id="ballast-monitor-interval"
+                id="ronda-monitor-interval"
                 value={intervalDraft}
                 inputMode="numeric"
                 className="mt-1 h-8 tabular-nums"
@@ -567,11 +567,11 @@ export function ServicesPanel({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ballast-monitor-expected-min">
+              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ronda-monitor-expected-min">
                 Expected min status
               </label>
               <Input
-                id="ballast-monitor-expected-min"
+                id="ronda-monitor-expected-min"
                 value={expectedMinDraft}
                 inputMode="numeric"
                 className="mt-1 h-8 tabular-nums"
@@ -582,11 +582,11 @@ export function ServicesPanel({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ballast-monitor-expected-max">
+              <label className="block text-xs font-medium text-muted-foreground" htmlFor="ronda-monitor-expected-max">
                 Expected max status
               </label>
               <Input
-                id="ballast-monitor-expected-max"
+                id="ronda-monitor-expected-max"
                 value={expectedMaxDraft}
                 inputMode="numeric"
                 className="mt-1 h-8 tabular-nums"

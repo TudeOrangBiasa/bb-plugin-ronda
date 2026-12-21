@@ -37,7 +37,7 @@ function rowFixture(overrides = {}) {
     rssBytes: 100 * 1024 * 1024,
     ageSeconds: 120,
     cpuPercent: 5,
-    user: "todayz",
+    user: "demo",
     command: "node server.js",
     name: "node",
     kind: "other",

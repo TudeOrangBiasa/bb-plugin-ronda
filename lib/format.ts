@@ -10,7 +10,7 @@ const UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
  *
  * A machine has 24 GiB of memory and every tool that reports on it — Activity
  * Monitor, `top`, `vm_stat`, `free` — counts in 1024s. Reclaim uses powers of
- * 1000 because disk vendors and Finder do; Ballast uses 1024 for the same
+ * 1000 because disk vendors and Finder do; Ronda uses 1024 for the same
  * reason in reverse. Agreeing with the OS matters more than agreeing with the
  * sibling plugin.
  */

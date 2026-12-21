@@ -157,7 +157,7 @@ function TextField({
 }
 
 const AUTO_RELIEVE_OPTIONS: Array<{ value: Config["autoRelieve"]; label: string; hint: string }> = [
-  { value: "off", label: "Never", hint: "Ballast reports; you decide." },
+  { value: "off", label: "Never", hint: "Ronda reports; you decide." },
   {
     value: "safe",
     label: "Safe only",
@@ -338,7 +338,7 @@ export function SettingsPanel({ onChanged }: { onChanged?: () => void }) {
         />
         <TextField
           label="Protected ports"
-          hint="Anything listening here is never touched, however idle. Empty by default — ports are your convention, not Ballast's."
+          hint="Anything listening here is never touched, however idle. Empty by default — ports are your convention, not Ronda's."
           placeholder="3000, 5173, 8080-8090"
           value={config.protectedPorts}
           onCommit={(protectedPorts) => patch({ protectedPorts })}

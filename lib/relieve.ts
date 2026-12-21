@@ -5,7 +5,7 @@
  *
  * 1. **`relieve` never accepts a PID.** It accepts ids that `buildPlan` minted,
  *    and re-derives the target from a freshly read process table. A caller —
- *    the panel, `bb ballast`, or an agent — cannot name a process Ballast did
+ *    the panel, `bb ronda`, or an agent — cannot name a process Ronda did
  *    not already decide was fair game.
  * 2. **Authorization is re-checked at the moment of the kill, not when the
  *    plan was built.** A plan is a snapshot; by the time it is acted on the
@@ -99,7 +99,7 @@ export function authorize(
 
   const byPid = new Map(rows.map((row) => [row.pid, row] as const));
   for (const pid of consumer.pids) {
-    if (selfPids.has(pid)) return { ok: false, refusal: "this is Ballast's own process tree" };
+    if (selfPids.has(pid)) return { ok: false, refusal: "this is Ronda's own process tree" };
     const row = byPid.get(pid);
     // Gone already is not a refusal — the rest of the tree is still actionable.
     if (row === undefined) continue;
@@ -186,7 +186,7 @@ export function buildPlan(input: PlanInput): Plan {
     const auth = authorize(consumer, input.rows, input.config, input.selfPids);
     if (!auth.ok) {
       // Only worth showing when the row is big enough that a reader would
-      // otherwise wonder why Ballast is ignoring it.
+      // otherwise wonder why Ronda is ignoring it.
       if (consumer.bytes > 512 * 1024 * 1024 && KILLABLE_KINDS.has(consumer.kind)) {
         candidates.push({
           id: `protected:${consumer.rootPid}`,
@@ -330,7 +330,7 @@ export async function applyRelief(input: RelieveInput): Promise<ReliefResult> {
         await input.steer(
           candidate.threadId,
           [
-            `Ballast: this machine is under memory pressure and this thread is holding ${formatBytes(candidate.bytes)} across ${candidate.pids.length} processes.`,
+            `Ronda: this machine is under memory pressure and this thread is holding ${formatBytes(candidate.bytes)} across ${candidate.pids.length} processes.`,
             "Before your next step, release what you can: stop any dev server you started, close Playwright browsers and contexts, and let long-running build watchers exit.",
             "Do not stop work — just free the memory you are not actively using, then carry on.",
           ].join(" "),

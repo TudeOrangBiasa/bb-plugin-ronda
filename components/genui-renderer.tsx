@@ -1,4 +1,4 @@
-// Generic renderer for Ballast UI specs (lib/ui-spec.ts).
+// Generic renderer for Ronda UI specs (lib/ui-spec.ts).
 //
 // Interprets a server-built node tree with shadcn primitives (Card, Button)
 // plus the chart/sparkline rendering extracted from the old HistoryChart and
@@ -185,7 +185,7 @@ function AreaLines({
   // which are legal HTML but awkward in url(#...) references).
   const useGradient = gradient && filled;
   const rawGradientId = useId();
-  const gradientId = useGradient ? `ballast-grad-${rawGradientId.replace(/[^a-zA-Z0-9_-]/g, "")}` : null;
+  const gradientId = useGradient ? `ronda-grad-${rawGradientId.replace(/[^a-zA-Z0-9_-]/g, "")}` : null;
   const fillProps = useGradient
     ? { fill: `url(#${gradientId})`, className: strokeClass }
     : { fill: "currentColor", className: cn(strokeClass, "opacity-15") };
@@ -576,7 +576,7 @@ function ChoiceView({
   disabled: boolean;
 }) {
   const rawId = useId();
-  const selectId = `ballast-choice-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const selectId = `ronda-choice-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const hasLabel = node.label !== undefined && node.label !== "";
   return (
     <div className="flex items-center gap-2">
