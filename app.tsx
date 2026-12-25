@@ -260,8 +260,8 @@ function HeroBand({
 
           <div
             className={cn(
-              "mt-3 grid w-full grid-cols-2 gap-x-5 gap-y-2.5 sm:mt-0 sm:w-auto sm:flex-none sm:grid-cols-3 lg:grid-cols-6",
-              !detailsOpen && "hidden sm:grid",
+              "mt-3 w-full min-w-0 flex-1 sm:mt-0",
+              !detailsOpen && "hidden sm:block",
             )}
           >
             {tilesSpec !== undefined ? <GenuiRenderer spec={tilesSpec} bare onAction={onAction} /> : null}
@@ -501,7 +501,7 @@ function RondaPage() {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex min-w-0 max-w-full items-center gap-2.5">
           <div className="hidden items-center gap-1.5 text-xs tabular-nums sm:flex">
             <span className={cn("font-semibold", toneText[heroTone])}>
               {formatPercent(usedFraction, 1)}
@@ -519,7 +519,7 @@ function RondaPage() {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         <HeroBand pressure={pressure} onAction={handleSpecAction} />
         <GuardBanner overview={data} onOpenSettings={() => setTab("settings")} />
 

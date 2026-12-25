@@ -736,7 +736,7 @@ function ChoiceView({
   const selectId = `ronda-choice-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const hasLabel = node.label !== undefined && node.label !== "";
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 max-w-full items-center gap-2">
       {hasLabel ? (
         <label htmlFor={selectId} className="shrink-0 text-xs font-medium text-muted-foreground">
           {node.label}
@@ -750,7 +750,7 @@ function ChoiceView({
         onChange={(event) =>
           onAction({ type: "choice", id: node.actionId, value: event.target.value })
         }
-        className="h-8 w-full max-w-56 rounded-md border border-input bg-transparent px-2 text-sm"
+        className="h-8 w-full min-w-0 max-w-56 rounded-md border border-input bg-transparent px-2 text-sm"
       >
         {node.options.map((option) => (
           <option key={option.value} value={option.value}>
