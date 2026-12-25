@@ -118,7 +118,7 @@ func runSample(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	// Clamp sampleSeconds like server.ts readConfig (min 300, max 5) applied at read time.
+	// Clamp sampleSeconds like server.ts readConfig (min 5, max 300) applied at read time.
 	ss := *sampleSeconds
 	if ss < 5 {
 		ss = 5

@@ -183,6 +183,16 @@ async function runGoCore<T>(args: string[], timeoutMs: number): Promise<T> {
     });
     stdout = result.stdout;
   } catch (cause) {
+    if (
+      cause !== null &&
+      typeof cause === "object" &&
+      "code" in cause &&
+      ((cause as { code?: unknown }).code === "ENOENT" ||
+        (cause as { code?: unknown }).code === "EACCES")
+    ) {
+      cachedBin = null;
+      cachedEnvBin = undefined;
+    }
     const stderr =
       cause !== null && typeof cause === "object" && "stderr" in cause
         ? String((cause as { stderr?: unknown }).stderr ?? "").trim()
@@ -256,6 +266,16 @@ async function runGoCoreWithStdin<T>(
       fail(new GoCoreError(`ronda-core ${args[0] ?? ""} timed out after ${timeoutMs}ms`));
     }, timeoutMs);
     child.on("error", (cause) => {
+      if (
+        cause !== null &&
+        typeof cause === "object" &&
+        "code" in cause &&
+        ((cause as { code?: unknown }).code === "ENOENT" ||
+          (cause as { code?: unknown }).code === "EACCES")
+      ) {
+        cachedBin = null;
+        cachedEnvBin = undefined;
+      }
       killChild();
       fail(cause);
     });

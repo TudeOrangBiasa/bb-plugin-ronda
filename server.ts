@@ -422,6 +422,11 @@ export default async function plugin(bb: BbPluginApi) {
       }`,
     );
   }
+  function noteGoCoreRecovered(): void {
+    if (!goCoreWarned) return;
+    goCoreWarned = false;
+    bb.log.info("ronda go core recovered");
+  }
 
   /** Current swap counters, for advancing the rate cursor across Go calls. */
   async function readSwapCounters(): Promise<{ swapInPages: number; swapOutPages: number } | null> {
@@ -446,24 +451,28 @@ export default async function plugin(bb: BbPluginApi) {
    * existing rate smoothing still applies to the sample the panel shows.
    */
   async function readPressureGo(config: Config): Promise<Pressure> {
+    const nowMs = Date.now();
     const current = await readSwapCounters();
+    const swapElapsedMs = cursor !== null ? nowMs - cursor.atMs : 0;
     const previous =
-      cursor !== null && current !== null
+      cursor !== null && current !== null && swapElapsedMs > 0
         ? {
             swapInPages: cursor.swapInPages,
             swapOutPages: cursor.swapOutPages,
-            elapsedMs: Date.now() - cursor.atMs,
+            elapsedMs: swapElapsedMs,
           }
         : null;
+    const cpuElapsedMs = prevCpuCounters !== null ? nowMs - prevCpuAtMs : 0;
     const out = await sampleGoCore({
       sampleSeconds: config.sampleSeconds,
       thresholds: config.thresholds,
       previous,
       previousCpu:
-        prevCpuCounters !== null
-          ? { counters: prevCpuCounters, elapsedMs: Date.now() - prevCpuAtMs }
+        prevCpuCounters !== null && cpuElapsedMs > 0
+          ? { counters: prevCpuCounters, elapsedMs: cpuElapsedMs }
           : null,
     });
+    noteGoCoreRecovered();
     lastLocalSamplingSource = "go-linux";
     if (out.cpu?.counters !== null && out.cpu?.counters !== undefined) {
       prevCpuCounters = out.cpu.counters;
@@ -717,6 +726,7 @@ export default async function plugin(bb: BbPluginApi) {
             (consumer) => consumer.threadId === null || !helperThreadIds.has(consumer.threadId),
           );
           liveGrouped = true;
+          noteGoCoreRecovered();
         } catch (cause) {
           warnGoCoreOnce(cause);
         }
