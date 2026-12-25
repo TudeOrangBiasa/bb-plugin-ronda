@@ -45,7 +45,7 @@ export function levelIcon(
 export const toneText: Record<Tone, string> = {
   good: "text-success",
   info: "text-primary",
-  warn: "text-destructive/80",
+  warn: "text-amber-500",
   critical: "text-destructive",
   neutral: "text-muted-foreground",
   // Temperature scale only: cold blue, warm amber. Literal palette classes
@@ -57,7 +57,7 @@ export const toneText: Record<Tone, string> = {
 export const toneFill: Record<Tone, string> = {
   good: "bg-success",
   info: "bg-primary",
-  warn: "bg-destructive/70",
+  warn: "bg-amber-500",
   critical: "bg-destructive",
   neutral: "bg-muted-foreground",
   cold: "bg-sky-500",
@@ -71,7 +71,7 @@ export const toneFill: Record<Tone, string> = {
 export const toneTrack: Record<Tone, string> = {
   good: "bg-success/15",
   info: "bg-primary/15",
-  warn: "bg-destructive/10",
+  warn: "bg-amber-500/15",
   critical: "bg-destructive/15",
   neutral: "bg-muted-foreground/15",
   cold: "bg-sky-500/15",
@@ -81,7 +81,7 @@ export const toneTrack: Record<Tone, string> = {
 export const toneBorder: Record<Tone, string> = {
   good: "border-success/30",
   info: "border-primary/30",
-  warn: "border-destructive/25",
+  warn: "border-amber-500/30",
   critical: "border-destructive/40",
   neutral: "border-border",
   cold: "border-sky-500/30",

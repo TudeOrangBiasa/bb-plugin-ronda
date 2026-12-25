@@ -358,60 +358,67 @@ function ChartView({ node }: { node: ChartNode }) {
     );
   }
   if (node.chartKind === "bar") {
-    // Phase 5: gradient fills and threshold lines intentionally do not
-    // apply to bars; per-bar tone fills (existing opacity classes) stay.
+    // Horizontal proportional ranking bars: labels and exact values stay
+    // legible without relying on floating tooltips or cramped vertical columns.
     const all = node.series.flatMap((entry) => entry.values).filter((value): value is number => value !== null);
     const max = Math.max(...all, 1);
+    const total = all.reduce((sum, value) => sum + (value > 0 ? value : 0), 0);
     return (
-      <div>
-        <div
-          className="flex h-24 items-end gap-[3px]"
-          role="img"
-          aria-label={ariaLabel}
-          onPointerLeave={() => setHoverIndex(null)}
-        >
-          {node.labels.map((label, index) => {
-            const isDimmed = hoverIndex !== null && hoverIndex !== index;
-            const summary = node.series
-              .map((entry) => `${entry.name}: ${formatSeriesValue(entry.values[index] ?? null, node.unit)}`)
-              .join(" · ");
-            return (
-              <RondaTooltip key={`${label}-${index}`} content={`${label} · ${summary}`}>
-                <div
-                  className={cn(
-                    "flex h-full min-w-0 flex-1 items-end gap-[1px] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-                    isDimmed && "opacity-45",
-                  )}
-                  onPointerEnter={() => setHoverIndex(index)}
-                >
-                  {node.series.map((entry, seriesIndex) => {
-                    const value = entry.values[index];
-                    return (
-                      <div
-                        key={entry.name}
-                        className={cn("min-w-0 flex-1 rounded-t-[2px]", toneFill[node.tone ?? SERIES_TONES[seriesIndex % SERIES_TONES.length]])}
-                        style={{ height: value === null ? "0%" : `${Math.max(2, (value / max) * 100)}%` }}
-                      />
-                    );
-                  })}
-                </div>
-              </RondaTooltip>
-            );
-          })}
-        </div>
-        <div className="mt-1 flex gap-[3px]" aria-hidden>
-          {node.labels.map((label, index) => (
-            <span
-              key={`barlabel-${index}`}
+      <div
+        className="flex flex-col gap-1"
+        role="img"
+        aria-label={ariaLabel}
+        onPointerLeave={() => setHoverIndex(null)}
+      >
+        {node.labels.map((label, index) => {
+          const isDimmed = hoverIndex !== null && hoverIndex !== index;
+          const primaryValue = node.series[0]?.values[index] ?? null;
+          const valueText =
+            node.series.length === 1
+              ? formatSeriesValue(primaryValue, node.unit)
+              : node.series
+                  .map((entry) => `${entry.name} ${formatSeriesValue(entry.values[index] ?? null, node.unit)}`)
+                  .join(" · ");
+          const shareText =
+            node.series.length === 1 && total > 0 && primaryValue !== null && primaryValue > 0
+              ? ` · ${((primaryValue / total) * 100).toFixed(0)}%`
+              : "";
+          return (
+            <div
+              key={`${label}-${index}`}
               className={cn(
-                "min-w-0 flex-1 truncate text-center text-[10px] leading-tight transition-colors duration-150",
-                hoverIndex === index ? "font-medium text-foreground" : "text-muted-foreground",
+                "rounded-md px-1.5 py-1 transition-[opacity,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-muted/50",
+                isDimmed && "opacity-55",
               )}
+              onPointerEnter={() => setHoverIndex(index)}
             >
-              {label}
-            </span>
-          ))}
-        </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
+                  {label}
+                </span>
+                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                  {valueText}
+                  {shareText}
+                </span>
+              </div>
+              <div className="mt-1 flex flex-col gap-1">
+                {node.series.map((entry, seriesIndex) => {
+                  const value = entry.values[index];
+                  const pct = value !== null && value > 0 ? Math.max(1.5, (value / max) * 100) : 0;
+                  const tone = node.tone ?? SERIES_TONES[seriesIndex % SERIES_TONES.length];
+                  return (
+                    <div key={entry.name} className="h-1.5 w-full overflow-hidden rounded-full bg-muted-foreground/15">
+                      <div
+                        className={cn("h-full rounded-full transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]", toneFill[tone])}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </div>
     );
   }
