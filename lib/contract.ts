@@ -714,7 +714,7 @@ export const rpcShape = {
   configSet: { input: configPatchSchema, output: configSchema },
   projects: { input: z.null(), output: z.object({ projects: z.array(projectRefSchema) }) },
   machines: {
-    input: z.null(),
+    input: z.object({}).strict().nullish(),
     output: z.object({ machines: z.array(machineRefSchema) }),
   },
   overview: { input: machineInputOrNullSchema, output: overviewSchema },

@@ -306,3 +306,27 @@ test("metricsHistory merged path stitches rollup + raw tail at the 48h seam, asc
   // Rollup headroom on the merged path is still the bucket minimum.
   assert.equal(metricPointSchema.safeParse(result.points[0]).success, true);
 });
+
+test("metricsHistory raw path never exceeds targetPoints on unaligned nowMs with dense rows", () => {
+  const { db, store } = freshStore();
+  const rangeMs = 21_600_000;
+  const target = 400;
+  const widthMs = Math.ceil(rangeMs / target);
+  // Choose an unaligned nowMs so [now - range, now] spans target + 1 aligned buckets.
+  const now = 1_700_000_000_000 + Math.floor(widthMs / 2);
+  const start = now - rangeMs;
+  for (let t = start; t <= now; t += 10_000) {
+    insertMetricRow(db, t, {
+      cpu: 25, mem: 50, headroom: 10_000, swap: 0, cpuTemp: 55,
+    });
+  }
+  const result = store.metricsHistory("local", rangeMs, target, now);
+  assert.equal(result.source, "raw");
+  assert.ok(
+    result.points.length <= target,
+    `raw points ${result.points.length} exceed target ${target}`,
+  );
+  for (let i = 1; i < result.points.length; i += 1) {
+    assert.ok(result.points[i].atMs > result.points[i - 1].atMs);
+  }
+});

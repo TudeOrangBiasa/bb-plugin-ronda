@@ -58,6 +58,8 @@ const GO_SAMPLE_TIMEOUT_MS = 10_000;
 const GO_SNAPSHOT_TIMEOUT_MS = 15_000;
 /** Go stdout cap inside the host; the RPC output limit is also 8 MiB. */
 const GO_STDOUT_CAP_BYTES = 8 * 1024 * 1024;
+/** Retain first 64 KiB of stderr for diagnostics; excess drains. */
+const GO_STDERR_RETAIN_BYTES = 64 * 1024;
 
 const liveChildren = new Set<ChildProcess>();
 
@@ -90,7 +92,9 @@ function runGoBinary(
     const child = spawn(bin, args, { stdio: ["pipe", "pipe", "pipe"] });
     liveChildren.add(child);
     const outChunks: Buffer[] = [];
+    const errChunks: Buffer[] = [];
     let outBytes = 0;
+    let errBytes = 0;
     let settled = false;
     const cleanup = (): void => {
       liveChildren.delete(child);
@@ -128,8 +132,12 @@ function runGoBinary(
       }
       outChunks.push(chunk);
     });
-    child.stderr.on("data", () => {
-      // Drain so a verbose child never blocks on a full pipe.
+    child.stderr.on("data", (chunk: Buffer) => {
+      // Retain first 64 KiB for diagnostics; keep draining so a verbose child never blocks.
+      if (settled || errBytes >= GO_STDERR_RETAIN_BYTES) return;
+      const keep = Math.min(chunk.length, GO_STDERR_RETAIN_BYTES - errBytes);
+      errChunks.push(chunk.subarray(0, keep));
+      errBytes += keep;
     });
     child.on("close", (code) => {
       clearTimeout(timer);
@@ -137,7 +145,12 @@ function runGoBinary(
       settled = true;
       cleanup();
       if (code !== 0) {
-        rejectPromise(new Error(`ronda-core ${args[0]} exited ${code}`));
+        const stderr = Buffer.concat(errChunks).toString("utf8").trim().slice(0, 200);
+        rejectPromise(
+          new Error(
+            `ronda-core ${args[0]} exited ${code}${stderr === "" ? "" : ` (${stderr})`}`,
+          ),
+        );
         return;
       }
       resolvePromise({ stdout: Buffer.concat(outChunks).toString("utf8") });

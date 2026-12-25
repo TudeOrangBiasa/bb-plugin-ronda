@@ -577,7 +577,7 @@ export class Store {
       const widthMs = Math.max(1, Math.ceil(range / target));
       const rows = this.db
         .prepare(
-          `SELECT CAST(s.at_ms / ? AS INTEGER) * ? AS bucket_ms,
+          `SELECT ? + MIN(?, CAST((s.at_ms - ?) / ? AS INTEGER)) * ? AS bucket_ms,
                   AVG(s.cpu_used_percent) AS cpu_used_percent,
                   AVG(s.load1) AS load1,
                   AVG(s.mem_used_percent) AS mem_used_percent,
@@ -603,7 +603,7 @@ export class Store {
            WHERE s.machine_key = ? AND s.at_ms >= ? AND s.at_ms <= ?
            GROUP BY bucket_ms ORDER BY bucket_ms ASC`,
         )
-        .all(widthMs, widthMs, key, startMs, nowMs) as Array<Record<string, number | null>>;
+        .all(startMs, target - 1, startMs, widthMs, widthMs, key, startMs, nowMs) as Array<Record<string, number | null>>;
       return {
         points: rows.map((row) => ({
           atMs: row.bucket_ms ?? 0,
@@ -674,7 +674,7 @@ export class Store {
 
     const rawRows = this.db
       .prepare(
-        `SELECT ? + CAST((s.at_ms - ?) / ? AS INTEGER) * ? AS bucket_ms,
+        `SELECT ? + MIN(?, CAST((s.at_ms - ?) / ? AS INTEGER)) * ? AS bucket_ms,
                 AVG(s.cpu_used_percent) AS cpu_used_percent,
                 AVG(s.load1) AS load1,
                 AVG(s.mem_used_percent) AS mem_used_percent,
@@ -702,6 +702,7 @@ export class Store {
       )
       .all(
         rawCutoffMs,
+        rawTarget - 1,
         rawCutoffMs,
         rawWidthMs,
         rawWidthMs,

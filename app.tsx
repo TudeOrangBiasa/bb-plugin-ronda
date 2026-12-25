@@ -240,16 +240,16 @@ function HeroBand({
   const detailsSpec: UiNode = { kind: "stack", children: heroChildren.slice(1) };
 
   return (
-    <div className="shrink-0 px-4 pt-3 md:px-5">
-      <Card className="p-4">
+    <div className="px-4 pt-3 md:px-5">
+      <Card className="border-border/60 bg-card/85 p-3.5 backdrop-blur-sm">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className={cn("text-4xl font-semibold tabular-nums leading-none", toneText[tone])}>
+            <span className={cn("text-4xl font-semibold tabular-nums leading-none tracking-[-0.03em]", toneText[tone])}>
               {formatPercent(used, 1)}
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium">in use</span>
+                <span className="text-sm font-medium tracking-[-0.01em]">in use</span>
                 <LevelPill pressure={pressure} />
               </div>
               <div className="text-xs leading-snug text-muted-foreground">
@@ -260,7 +260,7 @@ function HeroBand({
 
           <div
             className={cn(
-              "mt-3 grid w-full grid-cols-2 gap-x-6 gap-y-3 sm:mt-0 sm:w-auto sm:flex-none sm:grid-cols-3 lg:grid-cols-6",
+              "mt-3 grid w-full grid-cols-2 gap-x-5 gap-y-2.5 sm:mt-0 sm:w-auto sm:flex-none sm:grid-cols-3 lg:grid-cols-6",
               !detailsOpen && "hidden sm:grid",
             )}
           >
@@ -268,7 +268,7 @@ function HeroBand({
           </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-3 sm:hidden">
+        <div className="mt-2.5 flex items-center justify-between gap-3 sm:hidden">
           <div className="min-w-0 text-xs leading-snug text-muted-foreground">
             <span className={cn("font-semibold tabular-nums", toneText[tone])}>{formatBytes(sample.headroomBytes)}</span>{" "}
             headroom
@@ -281,14 +281,14 @@ function HeroBand({
             onClick={() => setDetailsOpen((open) => !open)}
             aria-expanded={detailsOpen}
             aria-controls="ronda-hero-details"
-            className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground transition-transform duration-100 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-muted hover:text-foreground active:scale-[0.97]"
           >
             <Icon name={detailsOpen ? "Minus" : "Plus"} className="size-3.5" />
             {detailsOpen ? "Hide details" : "Details"}
           </button>
         </div>
 
-        <div id="ronda-hero-details" className={detailsOpen ? undefined : "hidden sm:block"}>
+        <div id="ronda-hero-details" className={detailsOpen ? "mt-2.5" : "mt-2.5 hidden sm:block"}>
           <GenuiRenderer spec={detailsSpec} bare onAction={onAction} />
         </div>
       </Card>
@@ -459,82 +459,93 @@ function RondaPage() {
   const { pressure } = data;
 
   const selectedMachine = machines.find((machine) => machine.id === selectedMachineId);
+  const usedFraction =
+    pressure.sample.totalBytes > 0 ? pressure.sample.usedBytes / pressure.sample.totalBytes : 0;
+  const heroTone = levelTone(pressure.level);
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-4 py-2 md:px-5">
-        <div className="flex items-center gap-2">
+      <header className="z-10 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border/60 bg-background/75 px-3 py-2 backdrop-blur-xl md:px-5">
+        <nav className="flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg bg-muted/60 p-0.5">
+          {TABS.map((entry) => {
+            const active = tab === entry.id;
+            return (
+              <button
+                key={entry.id}
+                type="button"
+                onClick={() => setTab(entry.id)}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
+                  active
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon name={entry.icon} className="size-3.5" />
+                {entry.label}
+                {entry.id === "relief" && plan !== null && plan.safeBytes > 0 ? (
+                  <span className="ml-0.5 rounded-full bg-primary/15 px-1.5 text-[10px] tabular-nums text-primary">
+                    {formatBytes(plan.safeBytes)}
+                  </span>
+                ) : null}
+                {entry.id === "services" && downMonitors > 0 ? (
+                  <span
+                    className="ml-0.5 rounded-full bg-destructive/15 px-1.5 text-[10px] tabular-nums text-destructive"
+                    title={`${downMonitors} monitor${downMonitors === 1 ? "" : "s"} down`}
+                  >
+                    {downMonitors}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2.5">
+          <div className="hidden items-center gap-1.5 text-xs tabular-nums sm:flex">
+            <span className={cn("font-semibold", toneText[heroTone])}>
+              {formatPercent(usedFraction, 1)}
+            </span>
+            <span className="text-muted-foreground">·</span>
+            <span className="truncate text-muted-foreground">
+              {data.samplingSource ?? selectedMachine?.name}
+            </span>
+          </div>
           <GenuiRenderer
             spec={buildMachineChoiceSpec({ machines, selectedId: selectedMachineId })}
             bare
             onAction={handleSpecAction}
           />
         </div>
-        <span className="truncate text-xs text-muted-foreground">
-          {data.machineName ?? selectedMachine?.name}
-          {data.samplingSource !== undefined ? ` · ${data.samplingSource}` : ""}
-        </span>
-      </div>
-      <HeroBand pressure={pressure} onAction={handleSpecAction} />
-      <GuardBanner overview={data} onOpenSettings={() => setTab("settings")} />
-
-      <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border px-3 py-1.5">
-        {TABS.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            onClick={() => setTab(entry.id)}
-            className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium",
-              tab === entry.id
-                ? "bg-muted text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <Icon name={entry.icon} className="size-3.5" />
-            {entry.label}
-            {entry.id === "relief" && plan !== null && plan.safeBytes > 0 ? (
-              <span className="ml-0.5 rounded-full bg-primary/15 px-1.5 text-[10px] tabular-nums text-primary">
-                {formatBytes(plan.safeBytes)}
-              </span>
-            ) : null}
-            {entry.id === "services" && downMonitors > 0 ? (
-              <span
-                className="ml-0.5 rounded-full bg-destructive/15 px-1.5 text-[10px] tabular-nums text-destructive"
-                title={`${downMonitors} monitor${downMonitors === 1 ? "" : "s"} down`}
-              >
-                {downMonitors}
-              </span>
-            ) : null}
-          </button>
-        ))}
-      </nav>
-
-      {error !== null && error !== dismissedError ? (
-        <div className="shrink-0 px-4 pt-3 md:px-5">
-          <GenuiRenderer
-            spec={buildErrorCalloutSpec(error, "overview")}
-            bare
-            onAction={handleSpecAction}
-          />
-        </div>
-      ) : null}
-
-      {actionError !== null && actionError !== dismissedActionError ? (
-        <div className="shrink-0 px-4 pt-3 md:px-5">
-          <GenuiRenderer
-            spec={buildErrorCalloutSpec(actionError, "spec")}
-            bare
-            onAction={handleSpecAction}
-          />
-        </div>
-      ) : null}
+      </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
+        <HeroBand pressure={pressure} onAction={handleSpecAction} />
+        <GuardBanner overview={data} onOpenSettings={() => setTab("settings")} />
+
+        {error !== null && error !== dismissedError ? (
+          <div className="px-4 pt-3 md:px-5">
+            <GenuiRenderer
+              spec={buildErrorCalloutSpec(error, "overview")}
+              bare
+              onAction={handleSpecAction}
+            />
+          </div>
+        ) : null}
+
+        {actionError !== null && actionError !== dismissedActionError ? (
+          <div className="px-4 pt-3 md:px-5">
+            <GenuiRenderer
+              spec={buildErrorCalloutSpec(actionError, "spec")}
+              bare
+              onAction={handleSpecAction}
+            />
+          </div>
+        ) : null}
+
         {/* Overview / Threads / Activity render from the server-built UI spec.
-            HeroBand above is the pinned safety header: handwritten shell
-            (headline, collapse) around spec-driven tiles/composition/signals;
-            the page spec renders everything that scrolls under it. */}
+            HeroBand scrolls inside the body below the slim translucent chrome
+            bar so charts and rows get the full viewport height. */}
         {specTab !== null ? (
           spec === null ? (
             <div className="px-4 pt-3 text-sm text-destructive md:px-5">

@@ -10,9 +10,15 @@
 // Guards: the tree is walked with the depth/node budgets from lib/ui-spec
 // (`validateSpecDepth`, `countNodes`, `SPEC_MAX_NODES`). An over-budget or
 // unknown node renders a muted placeholder instead of crashing the panel.
-import { useId, useMemo, type ReactNode } from "react";
+import { useId, useMemo, useState, type PointerEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { formatBytes, formatPercent } from "@/lib/format";
 import { toneBorder, toneFill, toneText, toneTrack, type Tone } from "@/lib/ui";
@@ -47,6 +53,29 @@ function toneOf(tone: Tone | undefined): Tone {
 function tooltipOf(node: unknown): string | undefined {
   const tooltip = (node as { tooltip?: string }).tooltip;
   return typeof tooltip === "string" && tooltip !== "" ? tooltip : undefined;
+}
+
+function RondaTooltip({ content, children }: { content: string; children: ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent>{content}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function pointerIndexOf(event: PointerEvent<SVGSVGElement>, count: number): number | null {
+  if (count < 2) return null;
+  const rect = event.currentTarget.getBoundingClientRect();
+  if (rect.width <= 0) return null;
+  const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+  return Math.round(ratio * (count - 1));
+}
+
+function formatSeriesValue(value: number | null, unit: string | undefined): string {
+  if (value === null || !Number.isFinite(value)) return "—";
+  if (unit === "bytes") return formatBytes(value);
+  return Number.isInteger(value) ? `${value}` : value.toFixed(1);
 }
 
 const SERIES_TONES: Tone[] = ["info", "good", "warn", "critical", "neutral"];
@@ -247,6 +276,7 @@ function AreaLines({
 type ChartNode = Extract<UiNode, { kind: "chart" }>;
 
 function ChartView({ node }: { node: ChartNode }) {
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const first = node.series[0];
   const ariaLabel = `${first?.name ?? "Chart"}${node.unit !== undefined ? ` (${node.unit})` : ""}: ${node.labels[0] ?? ""} to ${node.labels[node.labels.length - 1] ?? ""}`;
   if (node.chartKind === "pie" || node.chartKind === "donut") {
@@ -334,25 +364,50 @@ function ChartView({ node }: { node: ChartNode }) {
     const max = Math.max(...all, 1);
     return (
       <div>
-        <div className="flex h-24 items-end gap-[3px]" role="img" aria-label={ariaLabel}>
-          {(node.labels).map((label, index) => (
-            <div key={`${label}-${index}`} className="flex h-full min-w-0 flex-1 items-end gap-[1px]" title={label}>
-              {node.series.map((entry, seriesIndex) => {
-                const value = entry.values[index];
-                return (
-                  <div
-                    key={entry.name}
-                    className={cn("min-w-0 flex-1 rounded-t-[2px]", toneFill[node.tone ?? SERIES_TONES[seriesIndex % SERIES_TONES.length]])}
-                    style={{ height: value === null ? "0%" : `${Math.max(2, (value / max) * 100)}%` }}
-                  />
-                );
-              })}
-            </div>
-          ))}
+        <div
+          className="flex h-24 items-end gap-[3px]"
+          role="img"
+          aria-label={ariaLabel}
+          onPointerLeave={() => setHoverIndex(null)}
+        >
+          {node.labels.map((label, index) => {
+            const isDimmed = hoverIndex !== null && hoverIndex !== index;
+            const summary = node.series
+              .map((entry) => `${entry.name}: ${formatSeriesValue(entry.values[index] ?? null, node.unit)}`)
+              .join(" · ");
+            return (
+              <RondaTooltip key={`${label}-${index}`} content={`${label} · ${summary}`}>
+                <div
+                  className={cn(
+                    "flex h-full min-w-0 flex-1 items-end gap-[1px] transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                    isDimmed && "opacity-45",
+                  )}
+                  onPointerEnter={() => setHoverIndex(index)}
+                >
+                  {node.series.map((entry, seriesIndex) => {
+                    const value = entry.values[index];
+                    return (
+                      <div
+                        key={entry.name}
+                        className={cn("min-w-0 flex-1 rounded-t-[2px]", toneFill[node.tone ?? SERIES_TONES[seriesIndex % SERIES_TONES.length]])}
+                        style={{ height: value === null ? "0%" : `${Math.max(2, (value / max) * 100)}%` }}
+                      />
+                    );
+                  })}
+                </div>
+              </RondaTooltip>
+            );
+          })}
         </div>
         <div className="mt-1 flex gap-[3px]" aria-hidden>
           {node.labels.map((label, index) => (
-            <span key={`barlabel-${index}`} className="min-w-0 flex-1 truncate text-center text-[10px] leading-tight text-muted-foreground" title={label}>
+            <span
+              key={`barlabel-${index}`}
+              className={cn(
+                "min-w-0 flex-1 truncate text-center text-[10px] leading-tight transition-colors duration-150",
+                hoverIndex === index ? "font-medium text-foreground" : "text-muted-foreground",
+              )}
+            >
               {label}
             </span>
           ))}
@@ -386,28 +441,51 @@ function ChartView({ node }: { node: ChartNode }) {
   const visibleThresholds = (node.thresholds ?? []).filter(
     (threshold) => Number.isFinite(threshold.value) && threshold.value >= domainLo && threshold.value <= domainHi,
   );
+  const pointCount = Math.max(node.labels.length, ...node.series.map((entry) => entry.values.length), 0);
+  const activeIndex = hoverIndex !== null && hoverIndex < pointCount ? hoverIndex : null;
+  const activeX =
+    activeIndex !== null && pointCount > 1 ? (activeIndex / (pointCount - 1)) * CHART_WIDTH : null;
   return (
     <div>
-      {visibleThresholds.length > 0 ? (
-        <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px]">
-          {visibleThresholds.map((threshold, thresholdIndex) => (
-            <span
-              key={`legend-${thresholdIndex}`}
-              className={cn("inline-flex items-center gap-1.5 font-medium", toneStrokeClass(threshold.tone ?? "warn"))}
-            >
-              <span aria-hidden className="inline-block h-0 w-4 border-t border-dashed" style={{ borderColor: "currentColor" }} />
-              {threshold.label !== undefined && threshold.label !== "" ? `${threshold.label} ` : ""}
-              {node.unit === "bytes" ? formatBytes(threshold.value) : threshold.value}
-            </span>
-          ))}
-        </div>
-      ) : null}
+      <div className="mb-1 flex min-h-[18px] flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px]">
+        {activeIndex !== null ? (
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums">
+            <span className="font-medium text-foreground">{node.labels[activeIndex] ?? `#${activeIndex + 1}`}</span>
+            {node.series.map((entry, seriesIndex) => {
+              const tone = node.tone ?? SERIES_TONES[seriesIndex % SERIES_TONES.length];
+              return (
+                <span key={`readout-${entry.name}`} className={cn("inline-flex items-center gap-1 font-medium", toneStrokeClass(tone))}>
+                  <span aria-hidden className={cn("size-1.5 rounded-full", toneFill[tone])} />
+                  {entry.name} {formatSeriesValue(entry.values[activeIndex] ?? null, node.unit)}
+                </span>
+              );
+            })}
+          </div>
+        ) : visibleThresholds.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            {visibleThresholds.map((threshold, thresholdIndex) => (
+              <span
+                key={`legend-${thresholdIndex}`}
+                className={cn("inline-flex items-center gap-1.5 font-medium", toneStrokeClass(threshold.tone ?? "warn"))}
+              >
+                <span aria-hidden className="inline-block h-0 w-4 border-t border-dashed" style={{ borderColor: "currentColor" }} />
+                {threshold.label !== undefined && threshold.label !== "" ? `${threshold.label} ` : ""}
+                {node.unit === "bytes" ? formatBytes(threshold.value) : threshold.value}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span />
+        )}
+      </div>
       <svg
         viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
         preserveAspectRatio="none"
-        className={showAxisLabels ? "h-44 w-full" : "h-36 w-full"}
+        className={cn(showAxisLabels ? "h-44 w-full" : "h-36 w-full", pointCount > 1 && "cursor-crosshair")}
         role="img"
         aria-label={ariaLabel}
+        onPointerMove={(event) => setHoverIndex(pointerIndexOf(event, pointCount))}
+        onPointerLeave={() => setHoverIndex(null)}
       >
         {node.series.map((entry, seriesIndex) => (
           <AreaLines
@@ -441,6 +519,39 @@ function ChartView({ node }: { node: ChartNode }) {
             />
           );
         })}
+        {activeIndex !== null && activeX !== null ? (
+          <g pointerEvents="none">
+            <line
+              x1={activeX}
+              x2={activeX}
+              y1={0}
+              y2={CHART_HEIGHT}
+              stroke="currentColor"
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+              className="text-foreground/35"
+            />
+            {node.series.map((entry, seriesIndex) => {
+              const v = entry.values[activeIndex];
+              if (v === null || v === undefined || !Number.isFinite(v)) return null;
+              const entryMax = Math.max(...entry.values.filter((val): val is number => val !== null), 1);
+              const entrySpan = Math.max(1e-9, entryMax);
+              const y = CHART_HEIGHT - (v / entrySpan) * (CHART_HEIGHT - 4) - 2;
+              const tone = node.tone ?? SERIES_TONES[seriesIndex % SERIES_TONES.length];
+              return (
+                <ellipse
+                  key={`dot-${entry.name}`}
+                  cx={activeX}
+                  cy={y}
+                  rx={4}
+                  ry={2.5}
+                  fill="currentColor"
+                  className={toneStrokeClass(tone)}
+                />
+              );
+            })}
+          </g>
+        ) : null}
       </svg>
       {showAxisLabels && axisIndices.length > 0 ? (
         <div className="mt-1 flex text-[11px] tabular-nums text-muted-foreground" aria-hidden>
@@ -464,27 +575,49 @@ function ChartView({ node }: { node: ChartNode }) {
 type SparklineNode = Extract<UiNode, { kind: "sparkline" }>;
 
 function SparklineView({ node }: { node: SparklineNode }) {
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const tone = toneOf(node.tone);
   const tooltip = tooltipOf(node);
   const numeric = node.values.filter((value): value is number => value !== null);
   const lo = node.min ?? (numeric.length > 0 ? Math.min(...numeric) : 0);
   const hi = node.max ?? (numeric.length > 0 ? Math.max(...numeric) : 1);
   const latest = node.latest ?? "--";
-  return (
-    <div className="min-w-0" title={tooltip}>
+  const hoveredValue = hoverIndex !== null ? (node.values[hoverIndex] ?? null) : null;
+  const activeValueText =
+    hoverIndex !== null && hoveredValue !== null && Number.isFinite(hoveredValue)
+      ? hoveredValue.toFixed(1)
+      : latest;
+  const activeX =
+    hoverIndex !== null && node.values.length > 1
+      ? (hoverIndex / (node.values.length - 1)) * SPARK_WIDTH
+      : null;
+  const span = Math.max(1e-9, hi - lo);
+  const activeY =
+    hoveredValue !== null && Number.isFinite(hoveredValue)
+      ? SPARK_HEIGHT - ((hoveredValue - lo) / span) * (SPARK_HEIGHT - 4) - 2
+      : null;
+  const body = (
+    <div className="min-w-0">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{node.label}</span>
-        <span className={cn("text-xs font-semibold tabular-nums", toneText[tone])}>{latest}</span>
+        <span className={cn("text-xs font-semibold tabular-nums transition-colors duration-100", hoverIndex !== null ? "text-foreground" : toneText[tone])}>
+          {activeValueText}
+        </span>
       </div>
       {node.values.length < 2 ? (
-        <div className="mt-1 flex h-20 items-center justify-center text-xs text-muted-foreground">collecting</div>
+        <div className="mt-1 flex h-20 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border/60 bg-muted/20 text-[11px] text-muted-foreground">
+          <span className="h-1 w-10 rounded-full bg-muted-foreground/25" />
+          <span>Collecting samples</span>
+        </div>
       ) : (
         <svg
           viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}
           preserveAspectRatio="none"
-          className="mt-1 h-20 w-full"
+          className="mt-1 h-20 w-full cursor-crosshair"
           role="img"
           aria-label={tooltip !== undefined ? `${node.label}: ${latest} · ${tooltip}` : `${node.label}: ${latest}`}
+          onPointerMove={(event) => setHoverIndex(pointerIndexOf(event, node.values.length))}
+          onPointerLeave={() => setHoverIndex(null)}
         >
           <AreaLines
             values={node.values}
@@ -497,10 +630,28 @@ function SparklineView({ node }: { node: SparklineNode }) {
             smooth={node.smooth === true}
             gradient={node.gradient === true}
           />
+          {activeX !== null ? (
+            <g pointerEvents="none">
+              <line
+                x1={activeX}
+                x2={activeX}
+                y1={0}
+                y2={SPARK_HEIGHT}
+                stroke="currentColor"
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+                className="text-foreground/35"
+              />
+              {activeY !== null ? (
+                <ellipse cx={activeX} cy={activeY} rx={4.5} ry={2.5} fill="currentColor" className={toneStrokeClass(tone)} />
+              ) : null}
+            </g>
+          ) : null}
         </svg>
       )}
     </div>
   );
+  return tooltip !== undefined ? <RondaTooltip content={tooltip}>{body}</RondaTooltip> : body;
 }
 
 type HeatmapNode = Extract<UiNode, { kind: "heatmap" }>;
@@ -544,11 +695,17 @@ function HeatmapView({ node }: { node: HeatmapNode }) {
       >
         {node.weeks.map((week, weekIndex) =>
           week.map((cell, dayIndex) => (
-            <div
+            <RondaTooltip
               key={`${weekIndex}-${dayIndex}`}
-              className={cn("aspect-square w-full rounded-[2px]", heatmapCellClass(cell))}
-              title={`${HEATMAP_WEEKDAYS[dayIndex]} wk ${weekIndex + 1}: ${cell === 1 ? "ok" : cell === 2 ? "failed" : "no data"}`}
-            />
+              content={`${HEATMAP_WEEKDAYS[dayIndex]} wk ${weekIndex + 1}: ${cell === 1 ? "ok" : cell === 2 ? "failed" : "no data"}`}
+            >
+              <div
+                className={cn(
+                  "aspect-square w-full rounded-[2px] transition-opacity duration-100 hover:opacity-80",
+                  heatmapCellClass(cell),
+                )}
+              />
+            </RondaTooltip>
           )),
         )}
       </div>
@@ -742,9 +899,11 @@ function renderNode(
       // on a wrapper that only exists when the tooltip is present; absent
       // tooltip renders the tile exactly as before.
       return tooltip !== undefined ? (
-        <div className="min-w-0" title={tooltip} aria-label={`${node.label}: ${node.value} · ${tooltip}`}>
-          {tile}
-        </div>
+        <RondaTooltip content={tooltip}>
+          <div className="min-w-0 cursor-default" aria-label={`${node.label}: ${node.value} · ${tooltip}`}>
+            {tile}
+          </div>
+        </RondaTooltip>
       ) : (
         tile
       );
@@ -896,6 +1055,7 @@ function renderNode(
           type="button"
           size="sm"
           variant={variant}
+          className="transition-transform duration-100 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
           aria-label={node.ariaLabel ?? node.label}
           aria-pressed={node.action.type === "range" ? variant === "secondary" : undefined}
           disabled={ctx.disabledForAction?.(node.action) ?? false}
@@ -963,5 +1123,9 @@ export function GenuiRenderer({ spec, onAction, bare = false, disabledForAction 
     // onAction/disabledForAction are host callbacks; specs are the memo key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spec, withinBudget, bare]);
-  return <>{rendered}</>;
+  return (
+    <TooltipProvider delayDuration={280} skipDelayDuration={300}>
+      {rendered}
+    </TooltipProvider>
+  );
 }

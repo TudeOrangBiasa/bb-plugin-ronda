@@ -557,7 +557,7 @@ export default async function plugin(bb: BbPluginApi) {
     const pathsByThread: Array<{ threadId: string; path: string }> = [];
     const helperThreadIds = new Set<string>();
     try {
-      const threads = await bb.sdk.threads.list({ includeHidden: true });
+      const threads = await bb.sdk.threads.list({ includeHidden: true, limit: 500 });
       for (const thread of threads) {
         // Machine-generated helper threads are excluded from both the
         // titles map and pathsByThread: they share the personal-workspace
